@@ -13,6 +13,8 @@ import java.nio.file.Path;
 import java.io.IOException;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import com.bankmas.image_service.model.ImageInfo;
+
 @RestController
 public class ImageController {
 
@@ -60,11 +62,12 @@ public class ImageController {
 
     @PostMapping("/test-download")
     public String testDownload(
-        @RequestParam String query
+        @RequestParam String query,
+        @RequestParam(defaultValue = "5") int limit
     ) throws IOException {
 
         // 1. Construct the search URL
-        String url = "https://api.openverse.org/v1/images/?q=" + query;
+        String url = "https://api.openverse.org/v1/images/?q=" + query + "&page_size=" + limit;
 
         // 2. Create an HTTP client
         RestClient client = RestClient.create();
@@ -75,23 +78,41 @@ public class ImageController {
         .retrieve()
         .body(OpenverseResponse.class);
 
-        // 4. Extract the first image URL and ID
-        String imageUrl = response.results().get(0).url();
-        String imageId = response.results().get(0).id();
-
-        // 5. Retrieve the actual image bytes
-        byte[] imageBytes = client.get()
-        .uri(imageUrl)
-        .retrieve()
-        .body(byte[].class);
-
-        // 6. Create the filename and folder
-        String filename = imageId + ".jpg";
         Files.createDirectories(Path.of("downloads"));
 
-        // 7. Save the image
-        Files.write(Path.of("downloads/" + filename), imageBytes);
+        // 4. Extract the first image URL and ID
+        int downloaded = 0;
+        int failed = 0;
 
-        return "Image saved: " + filename;
+        for (ImageInfo image : response.results()) {
+
+            try {
+            
+                String imageUrl = image.url();
+                String imageId = image.id();
+
+                // 5. Retrieve the actual image bytes
+                byte[] imageBytes = client.get()
+                .uri(imageUrl)
+                .retrieve()
+                .body(byte[].class);
+
+                // 6. Create the filename and folder
+                String filename = imageId + ".jpg";
+
+                // 7. Save the image
+                Files.write(Path.of("downloads/" + filename), imageBytes);
+                downloaded += 1;
+
+            } catch (Exception e) {
+
+                failed += 1;
+                System.out.println("Failed image " + image.id() + ": " + e.getMessage());
+
+            }
+            
+        }
+
+        return "Successfully downloaded " + downloaded + " images, failed " + failed + " images";
     }
 }
