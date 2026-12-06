@@ -8,6 +8,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.bankmas.image_service.service.ImageService;
 import com.bankmas.image_service.model.OpenverseResponse;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
+import org.springframework.web.bind.annotation.PostMapping;
+
 @RestController
 public class ImageController {
 
@@ -51,5 +56,42 @@ public class ImageController {
 
         // 4. Return Java object
         return response;
+    }
+
+    @PostMapping("/test-download")
+    public String testDownload(
+        @RequestParam String query
+    ) throws IOException {
+
+        // 1. Construct the search URL
+        String url = "https://api.openverse.org/v1/images/?q=" + query;
+
+        // 2. Create an HTTP client
+        RestClient client = RestClient.create();
+
+        // 3. Search and deserialize the response
+        OpenverseResponse response = client.get()
+        .uri(url)
+        .retrieve()
+        .body(OpenverseResponse.class);
+
+        // 4. Extract the first image URL and ID
+        String imageUrl = response.results().get(0).url();
+        String imageId = response.results().get(0).id();
+
+        // 5. Retrieve the actual image bytes
+        byte[] imageBytes = client.get()
+        .uri(imageUrl)
+        .retrieve()
+        .body(byte[].class);
+
+        // 6. Create the filename and folder
+        String filename = imageId + ".jpg";
+        Files.createDirectories(Path.of("downloads"));
+
+        // 7. Save the image
+        Files.write(Path.of("downloads/" + filename), imageBytes);
+
+        return "Image saved: " + filename;
     }
 }
