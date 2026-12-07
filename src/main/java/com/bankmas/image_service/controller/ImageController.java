@@ -3,6 +3,7 @@ package com.bankmas.image_service.controller;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -19,6 +20,8 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.ResourceAccessException;
+
+import org.springframework.web.client.RestClientException;
 
 @RestController
 public class ImageController {
@@ -85,10 +88,13 @@ public class ImageController {
         .build();
 
         // 3. Search and deserialize the response
-        OpenverseResponse response = client.get()
-        .uri(url)
-        .retrieve()
-        .body(OpenverseResponse.class);
+        // OpenverseResponse response = client.get()
+        // .uri(url)
+        // .retrieve()
+        // .body(OpenverseResponse.class);
+        OpenverseResponse response = fetchWithRetry(
+        client, url, OpenverseResponse.class
+        );
 
         Files.createDirectories(Path.of("downloads"));
 
@@ -104,21 +110,24 @@ public class ImageController {
                 String imageId = image.id();
 
                 // 5. Retrieve the actual image bytes
-                byte[] imageBytes = client.get()
-                .uri(imageUrl)
-                .retrieve()
-                .body(byte[].class);
+                // byte[] imageBytes = client.get()
+                // .uri(imageUrl)
+                // .retrieve()
+                // .body(byte[].class);
+                byte[] imageBytes = fetchWithRetry(
+                client, imageUrl, byte[].class
+                );
 
                 // 6. Create the filename and folder
                 String filename = imageId + ".jpg";
 
                 // 7. Save the image
                 Files.write(Path.of("downloads/" + filename), imageBytes);
-                downloaded += 1;
+                downloaded++;
 
-            } catch (Exception e) {
+            } catch (RestClientException | IOException e) {
 
-                failed += 1;
+                failed++;
                 System.out.println("Failed image " + image.id() + ": " + e.getMessage());
 
             }
