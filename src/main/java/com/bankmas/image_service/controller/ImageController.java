@@ -1,6 +1,7 @@
 package com.bankmas.image_service.controller;
 
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,6 +16,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import com.bankmas.image_service.model.ImageInfo;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.client.ResourceAccessException;
 
 @RestController
 public class ImageController {
@@ -88,7 +92,7 @@ public class ImageController {
 
         Files.createDirectories(Path.of("downloads"));
 
-        // 4. Extract the first image URL and ID
+        // 4. Extract image URL and ID
         int downloaded = 0;
         int failed = 0;
 
@@ -123,4 +127,109 @@ public class ImageController {
 
         return "Successfully downloaded " + downloaded + " images, failed " + failed + " images";
     }
-}
+
+    private <T> T fetchWithRetry(
+    RestClient client,
+    String url,
+    Class<T> responseType
+    ) {
+
+        for (int attempt = 1; attempt <= 3; attempt++) {
+
+            try {
+                return client.get()
+                    .uri(url)
+                    .retrieve()
+                    .body(responseType);
+
+            } catch (RestClientResponseException e) {
+
+                int status = e.getStatusCode().value();
+
+                boolean retryable =
+                    status == 429 ||
+                    status == 500 ||
+                    status == 502 ||
+                    status == 503 ||
+                    status == 504;
+
+                if (!retryable || attempt == 3) {
+                    throw e;
+                }
+
+                // Backoff will go here
+                long delay = calculateRetryDelay(attempt, e);
+
+                if (delay > 30000) {
+                    throw e;
+                }
+
+                waitBeforeRetry(delay);
+
+            } catch (ResourceAccessException e) {
+
+                if (attempt == 3) {
+                    throw e;
+                }
+
+                long delay = 1000L * (1L << (attempt - 1));
+                waitBeforeRetry(delay);
+            }
+
+        }
+
+        throw new IllegalStateException("Retry loop exhausted");
+    }
+
+    private void waitBeforeRetry(long delay) {
+
+        try {
+
+            // Q1: Wait for the specified delay
+            Thread.sleep(delay);
+
+        } catch (InterruptedException e) {
+
+            // Q2: Restore the interruption signal
+            Thread.currentThread().interrupt();
+
+            // Q3: Stop the operation
+            throw new IllegalStateException(
+                "Download interrupted", e
+            );
+        }
+    }
+    private long calculateRetryDelay(
+    int attempt,
+    RestClientResponseException e
+    ) {
+
+        long delay = 1000L * (1L << (attempt - 1));
+
+        if (e.getResponseHeaders() != null) {
+
+            String retryAfter = e.getResponseHeaders()
+                .getFirst("Retry-After");
+
+            if (retryAfter != null) {
+
+                try {
+
+                    // Q1: Convert seconds to milliseconds
+                    long serverDelay = Long.parseLong(retryAfter) * 1000;
+
+                    // Q2: Choose the longer waiting time
+                    delay = Math.max(delay, serverDelay);
+
+                } catch (NumberFormatException ex) {
+
+                    // Keep default exponential backoff
+                }
+            }
+        }
+
+        return delay;
+    }
+
+    
+ }
