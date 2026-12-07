@@ -14,6 +14,7 @@ import java.io.IOException;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import com.bankmas.image_service.model.ImageInfo;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
 @RestController
 public class ImageController {
@@ -70,7 +71,14 @@ public class ImageController {
         String url = "https://api.openverse.org/v1/images/?q=" + query + "&page_size=" + limit;
 
         // 2. Create an HTTP client
-        RestClient client = RestClient.create();
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(10000);
+
+        RestClient client = RestClient.builder()
+        .requestFactory(factory)
+        .build();
 
         // 3. Search and deserialize the response
         OpenverseResponse response = client.get()
