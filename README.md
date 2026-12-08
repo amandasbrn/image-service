@@ -106,59 +106,63 @@ downloading or production network latency.
 ```mermaid
 flowchart TB
     UI["Streamlit user interface"]
-    AUTO["scripts/collect_dataset.py<br/>sequential collection"]
 
-    subgraph COLLECTION["Collection and ingestion"]
+    subgraph COLLECTION["1. Image Collection"]
+        direction LR
+        AUTO["Automated collection script<br/>scripts/collect_dataset.py"]
         JAVA["Java Spring Boot<br/>POST /images/download"]
         OPENVERSE["Openverse API"]
-        VALIDATE["Bounded retry/backoff<br/>image validation"]
-        IMAGES[("Local images<br/>downloads/")]
-        MANIFEST["CSV metadata manifest<br/>downloads/manifest.csv"]
-        INDEXER["Python incremental indexer"]
-        DEDUP["Image decode + SHA-256<br/>exact deduplication"]
+        IMAGES[("Local image storage<br/>downloads/")]
+        MANIFEST["Separate CSV manifest<br/>metadata and class associations"]
+    end
+
+    subgraph INGESTION["2. Image Ingestion"]
+        direction LR
+        INDEXER["Incremental Python indexer"]
+        DEDUP["Decode image pixels<br/>SHA-256 exact deduplication"]
         IMAGE_CLIP["CLIP image encoder<br/>pixels only"]
     end
 
-    subgraph SEARCH["Semantic search"]
+    subgraph RETRIEVAL["3. Semantic Retrieval"]
+        direction LR
         TEXT_CLIP["CLIP text encoder"]
         WORKER["Independent Milvus<br/>worker subprocess"]
-        MILVUS[("Milvus Lite<br/>image_embeddings")]
-        TOPK["Cosine similarity<br/>Top-K retrieval"]
-        RANKED["Ranked image paths<br/>and similarity scores"]
+        MILVUS[("Milvus Lite vector database<br/>cosine Top-K search")]
+        RANKED["Ranked image paths<br/>and cosine scores"]
     end
 
-    subgraph EVALUATION["Separate evaluation pipeline"]
-        EVAL["scripts/evaluate_search.py"]
-        EVALCSV["Class metrics, ranked results,<br/>validation and timing CSVs"]
+    subgraph EVALUATION["4. Offline Evaluation"]
+        direction LR
+        EVAL["Evaluation script<br/>scripts/evaluate_search.py"]
+        EVALCSV["Evaluation and timing CSVs"]
     end
 
     AUTO -->|class query and limit| JAVA
-    UI -->|manual Download & Index| JAVA
-    JAVA -->|search request| OPENVERSE
+    UI -->|Download & Index: download request| JAVA
+    JAVA -->|search query| OPENVERSE
     OPENVERSE -->|metadata and image URLs| JAVA
-    JAVA --> VALIDATE
-    VALIDATE --> IMAGES
-    VALIDATE --> MANIFEST
+    JAVA -->|successfully downloaded files| IMAGES
+    JAVA -->|download metadata| MANIFEST
+    JAVA -->|download complete| UI
+
+    UI -->|then triggers indexing| INDEXER
     IMAGES --> INDEXER
     INDEXER --> DEDUP
     DEDUP --> IMAGE_CLIP
-    IMAGE_CLIP -->|512-dimensional embeddings| WORKER
-    WORKER --> MILVUS
+    IMAGE_CLIP -->|512-D image embeddings, paths and hashes| WORKER
 
     UI -->|natural-language query| TEXT_CLIP
-    TEXT_CLIP -->|query embedding| WORKER
-    MILVUS --> TOPK
-    TOPK --> RANKED
+    TEXT_CLIP -->|512-D query embedding| WORKER
+    WORKER -->|store embeddings or search vectors| MILVUS
+    MILVUS -->|cosine Top-K matches| WORKER
+    WORKER --> RANKED
     RANKED --> UI
+    IMAGES -->|Read image files for display| UI
 
-    EVAL --> TEXT_CLIP
-    EVAL --> WORKER
-    RANKED --> EVAL
-    MANIFEST -.->|weak labels after retrieval only| EVAL
+    EVAL -->|evaluation queries| TEXT_CLIP
+    WORKER -->|retrieved results| EVAL
+    MANIFEST -.->|weak reference labels<br/>applied after retrieval| EVAL
     EVAL --> EVALCSV
-
-    META["Metadata is for documentation and evaluation only.<br/>It never enters CLIP embeddings or search ranking."]
-    MANIFEST -.-> META
 ```
 
 Collection and indexing create the searchable image representation. Search uses
@@ -342,6 +346,7 @@ failed classes instead of pretending that the requested total was collected.
 | Incremental indexing | Reuses existing hashes and updates only new or stale content. | It still scans local files to validate the current state. |
 | Streamlit resource caching | Avoids loading CLIP and starting Milvus on every UI rerun. | Cached resources use memory until the app stops and some changes require a restart. |
 | Independent Milvus subprocess | Keeps Milvus/FAISS native libraries separate from PyTorch and avoids the observed macOS OpenMP runtime conflict. | Adds a small JSON-over-stdin process boundary and requires clean shutdown. |
+| Validation and visible error reporting | Invalid requests, failed downloads and unreadable images are reported instead of being silently treated as successful. | Some failures still require the user to retry collection or indexing. |
 
 ## Search evaluation
 
