@@ -1,10 +1,15 @@
-import multiprocessing
+from collections import deque
+import json
 from pathlib import Path
-import traceback
+from queue import Empty, Queue
+import subprocess
+import sys
+import threading
 
 DB_PATH = Path(__file__).resolve().parent / "images.db"
 COLLECTION_NAME = "image_embeddings"
 EMBEDDING_DIM = 512
+WORKER_SCRIPT = Path(__file__).resolve().with_name("milvus_worker.py")
 
 
 def get_client():
@@ -22,9 +27,6 @@ def get_client():
 
 
 def create_collection(client):
-    # Check whether collection exists
-    # Create collection if it doesn't exist
-
     if not client.has_collection(COLLECTION_NAME):
         client.create_collection(
             collection_name=COLLECTION_NAME,
@@ -34,7 +36,31 @@ def create_collection(client):
             auto_id=True,
             enable_dynamic_field=True
         )
+
+    client.load_collection(
+        collection_name=COLLECTION_NAME
+    )
+
     return True
+
+
+def get_existing_hashes(client):
+    results = client.query(
+        collection_name=COLLECTION_NAME,
+        filter="",
+        output_fields=["image_hash"],
+        limit=1000
+    )
+
+    existing_img_hash = set()
+
+    for record in results:
+        image_hash = record.get("image_hash")
+
+        if image_hash:
+            existing_img_hash.add(image_hash)
+
+    return existing_img_hash
 
 
 def insert_embeddings(client, records):
@@ -74,61 +100,45 @@ def search_embeddings(client, text_features, top_k=3):
     return results[0]
 
 
-def _milvus_worker(connection, db_path):
-    """Own Milvus Lite in a process that never imports PyTorch."""
-    client = None
-
-    try:
-        from pymilvus import MilvusClient
-
-        client = MilvusClient(str(db_path))
-        client.load_collection(collection_name=COLLECTION_NAME)
-        connection.send(("ready", None))
-
-        while True:
-            command, payload = connection.recv()
-
-            if command == "close":
-                break
-
-            if command != "search":
-                raise ValueError(f"Unsupported Milvus worker command: {command}")
-
-            embeddings, top_k = payload
-            results = search_embeddings(client, embeddings, top_k)
-            # PyMilvus Hit objects retain protobuf-backed state and cannot be
-            # pickled reliably. Return only plain Python data over the pipe.
-            connection.send(("result", [dict(hit) for hit in results]))
-    except EOFError:
-        pass
-    except Exception:
-        try:
-            connection.send(("error", traceback.format_exc()))
-        except (BrokenPipeError, EOFError, OSError):
-            pass
-    finally:
-        if client is not None:
-            client.close()
-        connection.close()
-
-
 class MilvusSearchWorker:
-    """Search Milvus Lite without loading FAISS into the PyTorch process."""
+    """Run Milvus Lite outside the PyTorch/Streamlit process."""
 
-    def __init__(self, db_path=DB_PATH, timeout=30):
-        context = multiprocessing.get_context("spawn")
-        parent_connection, child_connection = context.Pipe()
-
-        self._connection = parent_connection
+    def __init__(self, db_path=DB_PATH, timeout=30, create_if_missing=False):
+        self._lock = threading.Lock()
+        self._responses = Queue()
+        self._stderr_lines = deque(maxlen=100)
         self._timeout = timeout
-        self._process = context.Process(
-            target=_milvus_worker,
-            args=(child_connection, Path(db_path)),
-            name="milvus-search-worker",
-            daemon=True
+        command = [
+            sys.executable,
+            "-u",
+            str(WORKER_SCRIPT),
+            "--db-path",
+            str(Path(db_path)),
+        ]
+        if create_if_missing:
+            command.append("--create-if-missing")
+
+        self._process = subprocess.Popen(
+            command,
+            cwd=str(WORKER_SCRIPT.parent),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,
         )
-        self._process.start()
-        child_connection.close()
+        self._stdout_thread = threading.Thread(
+            target=self._read_stdout,
+            name="milvus-worker-stdout",
+            daemon=True,
+        )
+        self._stderr_thread = threading.Thread(
+            target=self._read_stderr,
+            name="milvus-worker-stderr",
+            daemon=True,
+        )
+        self._stdout_thread.start()
+        self._stderr_thread.start()
 
         try:
             status, payload = self._receive("start")
@@ -140,22 +150,44 @@ class MilvusSearchWorker:
             self.close()
             raise RuntimeError(f"Milvus worker failed to start:\n{payload}")
 
+    def _read_stdout(self):
+        for line in self._process.stdout:
+            self._responses.put(line)
+        self._responses.put(None)
+
+    def _read_stderr(self):
+        for line in self._process.stderr:
+            self._stderr_lines.append(line.rstrip())
+            print(f"[milvus-worker] {line}", end="", file=sys.stderr)
+
+    def _worker_error(self, operation):
+        details = "\n".join(self._stderr_lines)
+        message = (
+            f"Milvus worker exited during {operation} "
+            f"with code {self._process.poll()}"
+        )
+        return f"{message}\n{details}" if details else message
+
     def _receive(self, operation):
-        if not self._connection.poll(self._timeout):
-            if not self._process.is_alive():
-                raise RuntimeError(
-                    f"Milvus worker exited during {operation} "
-                    f"with code {self._process.exitcode}"
-                )
+        try:
+            line = self._responses.get(timeout=self._timeout)
+        except Empty as error:
+            if self._process.poll() is not None:
+                raise RuntimeError(self._worker_error(operation)) from error
             raise TimeoutError(f"Milvus worker timed out during {operation}")
 
+        if line is None:
+            raise RuntimeError(self._worker_error(operation))
+
         try:
-            status, payload = self._connection.recv()
-        except EOFError as error:
+            response = json.loads(line)
+        except json.JSONDecodeError as error:
             raise RuntimeError(
-                f"Milvus worker disconnected during {operation} "
-                f"with code {self._process.exitcode}"
+                f"Invalid Milvus worker response during {operation}: {line}"
             ) from error
+
+        status = response.get("status")
+        payload = response.get("payload")
         if status == "error":
             raise RuntimeError(f"Milvus worker error during {operation}:\n{payload}")
 
@@ -167,31 +199,68 @@ class MilvusSearchWorker:
             if hasattr(text_features, "tolist")
             else text_features
         )
-        self._connection.send(("search", (embeddings, top_k)))
-        status, results = self._receive("search")
+        return self._request(
+            "search",
+            {"embeddings": embeddings, "top_k": top_k},
+        )
 
-        if status != "result":
-            raise RuntimeError(f"Unexpected Milvus worker response: {status}")
+    def get_existing_hashes(self):
+        return set(self._request("get_existing_hashes", None))
 
-        return results
+    def insert(self, records):
+        return self._request("insert", records)
+
+    def get_stats(self):
+        return self._request("stats", None)
+
+    def _request(self, command, payload):
+        with self._lock:
+            if self._process is None:
+                raise RuntimeError("Milvus worker is closed")
+
+            request = json.dumps({"command": command, "payload": payload})
+            try:
+                self._process.stdin.write(f"{request}\n")
+                self._process.stdin.flush()
+            except (BrokenPipeError, OSError) as error:
+                raise RuntimeError(self._worker_error(command)) from error
+
+            status, result = self._receive(command)
+
+            if status != "result":
+                raise RuntimeError(
+                    f"Unexpected Milvus worker response: {status}"
+                )
+
+            return result
 
     def close(self):
-        if getattr(self, "_connection", None) is None:
-            return
+        with self._lock:
+            if self._process is None:
+                return
 
-        if self._process.is_alive():
-            try:
-                self._connection.send(("close", None))
-            except (BrokenPipeError, EOFError, OSError):
-                pass
-            self._process.join(timeout=5)
+            if self._process.poll() is None:
+                try:
+                    request = json.dumps({"command": "close", "payload": None})
+                    self._process.stdin.write(f"{request}\n")
+                    self._process.stdin.flush()
+                except (BrokenPipeError, OSError):
+                    pass
 
-        if self._process.is_alive():
-            self._process.terminate()
-            self._process.join(timeout=5)
+                try:
+                    self._process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    self._process.terminate()
+                    self._process.wait(timeout=5)
 
-        self._connection.close()
-        self._connection = None
+            for stream in (
+                self._process.stdin,
+                self._process.stdout,
+                self._process.stderr,
+            ):
+                if stream is not None:
+                    stream.close()
+            self._process = None
 
     def __enter__(self):
         return self
