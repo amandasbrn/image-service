@@ -6,6 +6,13 @@ import streamlit as st
 from encoder import load_model, encode_text
 from vector_store import MilvusSearchWorker
 
+from image_client import (
+    check_java_service,
+    download_images
+)
+
+from index_images import index_new_images
+
 IMAGE_DIR = Path(__file__).resolve().parent.parent / "downloads"
 
 
@@ -40,6 +47,92 @@ def initialise_resources():
     model, processor = get_clip_resources()
     vector_store = get_vector_store()
     return model, processor, vector_store
+
+
+
+# ==========================================
+# Download and index images
+# ==========================================
+
+with st.sidebar:
+
+    st.header("Image Collection")
+
+    st.caption(
+        "Download new images from Openverse "
+        "and add them to the search database."
+    )
+
+    with st.form("download_form"):
+
+        download_query = st.text_input(
+            "Openverse search keyword",
+            placeholder="Golden retriever"
+        )
+
+        download_limit = st.number_input(
+            "Number of images",
+            min_value=1,
+            max_value=20,
+            value=5
+        )
+
+        download_button = st.form_submit_button(
+            "Download & Index"
+        )
+
+    if download_button:
+
+        if not download_query.strip():
+            st.warning("Please enter a keyword.")
+
+        else:
+
+            try:
+
+                with st.spinner("Connecting to Java..."):
+                    check_java_service()
+
+                with st.spinner("Downloading images..."):
+
+                    message = download_images(
+                        download_query.strip(),
+                        int(download_limit)
+                    )
+
+                st.info(message)
+
+                with st.spinner("Indexing new images..."):
+
+                    model, processor = get_clip_resources()
+
+                    vector_store = get_vector_store()
+
+                    summary = index_new_images(
+                        vector_store,
+                        model,
+                        processor
+                    )
+
+                st.metric(
+                    "New images indexed",
+                    summary["inserted"]
+                )
+
+                st.metric(
+                    "Previously indexed or duplicate",
+                    summary["skipped"]
+                )
+
+                if summary["inserted"] > 0:
+                    st.success(
+                        "New images are ready to search!"
+                    )
+                else:
+                    st.info("No new images to index.")
+
+            except Exception as e:
+                st.error(f"Download or indexing failed: {e}")
 
 
 # ==========================================

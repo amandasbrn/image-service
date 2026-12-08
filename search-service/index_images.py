@@ -69,6 +69,37 @@ def generate_records(images, model, processor):
 
     return records
 
+def index_new_images(vector_store, model, processor):
+
+    images = discover_images(IMAGE_DIR)
+
+    existing_hashes = vector_store.get_existing_hashes()
+
+    new_images = filter_unique_images(
+        images, existing_hashes
+    )
+
+    summary = {
+        "discovered": len(images),
+        "existing_hashes": len(existing_hashes),
+        "skipped": len(images) - len(new_images),
+        "inserted": 0
+    }
+
+    if not new_images:
+        return summary
+
+    records = generate_records(
+        new_images,
+        model,
+        processor
+    )
+
+    result = vector_store.insert(records)
+
+    summary["inserted"] = result["insert_count"]
+
+    return summary
 
 def main():
     # 1. Discover images
@@ -96,7 +127,6 @@ def main():
 
         print("Insertion result:", result)
         print("Total records generated:", len(records))
-
 
 if __name__ == "__main__":
     main()

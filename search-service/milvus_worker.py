@@ -28,7 +28,11 @@ def handle_request(client, command, payload):
     if command == "get_existing_hashes":
         return sorted(get_existing_hashes(client))
     if command == "insert":
-        return dict(insert_embeddings(client, payload))
+        result = insert_embeddings(client, payload)
+        return {
+            "insert_count": int(result["insert_count"]),
+            "ids": [int(record_id) for record_id in result["ids"]],
+        }
     if command == "stats":
         return dict(client.get_collection_stats(COLLECTION_NAME))
     raise ValueError(f"Unsupported Milvus worker command: {command}")
