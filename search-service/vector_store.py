@@ -45,22 +45,26 @@ def create_collection(client):
 
 
 def get_existing_hashes(client):
-    results = client.query(
+    return {
+        record["image_hash"] for record in get_indexed_records(client)
+        if record.get("image_hash")
+    }
+
+
+def get_indexed_records(client):
+    iterator = client.query_iterator(
         collection_name=COLLECTION_NAME,
         filter="",
-        output_fields=["image_hash"],
-        limit=1000
+        output_fields=["id", "image_path", "image_hash"],
+        batch_size=500,
     )
-
-    existing_img_hash = set()
-
-    for record in results:
-        image_hash = record.get("image_hash")
-
-        if image_hash:
-            existing_img_hash.add(image_hash)
-
-    return existing_img_hash
+    try:
+        records = []
+        while batch := iterator.next():
+            records.extend(batch)
+        return records
+    finally:
+        iterator.close()
 
 
 def insert_embeddings(client, records):
@@ -206,6 +210,12 @@ class MilvusSearchWorker:
 
     def get_existing_hashes(self):
         return set(self._request("get_existing_hashes", None))
+
+    def get_indexed_records(self):
+        return self._request("get_indexed_records", None)
+
+    def delete_records(self, ids):
+        return self._request("delete_records", ids)
 
     def insert(self, records):
         return self._request("insert", records)

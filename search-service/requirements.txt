@@ -4,3 +4,4 @@ pymilvus==3.0.4
 milvus-lite==3.2.2
 pillow==13.0.0
 streamlit==1.68.0
+requests==2.34.2

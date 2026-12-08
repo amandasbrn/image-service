@@ -18,16 +18,21 @@ def check_java_service():
     return response.text
 
 
-def download_images(query, limit=5):
+def download_images(
+    query,
+    limit=5,
+    base_url=JAVA_API_URL,
+    timeout=(5, 900),
+):
     response = requests.post(
-        f"{JAVA_API_URL}/test-download",
+        f"{base_url.rstrip('/')}/images/download",
         params={
             "query": query,
             "limit": limit
         },
-        timeout=(5, 900)
+        timeout=timeout
     )
 
     response.raise_for_status()
 
-    return response.text
+    return response.json()

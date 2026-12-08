@@ -38,7 +38,7 @@ def get_clip_resources():
 
 @st.cache_resource(show_spinner="Starting search backend...")
 def get_vector_store():
-    worker = MilvusSearchWorker()
+    worker = MilvusSearchWorker(create_if_missing=True)
     atexit.register(worker.close)
     return worker
 
@@ -95,12 +95,18 @@ with st.sidebar:
 
                 with st.spinner("Downloading images..."):
 
-                    message = download_images(
+                    download_result = download_images(
                         download_query.strip(),
                         int(download_limit)
                     )
 
-                st.info(message)
+                st.info(
+                    f"{download_result['requestedClass']}: "
+                    f"{download_result['downloaded']} downloaded, "
+                    f"{download_result['existing']} existing, "
+                    f"{download_result['failed']} failed "
+                    f"from {download_result['resultsFound']} results."
+                )
 
                 with st.spinner("Indexing new images..."):
 
@@ -123,6 +129,10 @@ with st.sidebar:
                     "Previously indexed or duplicate",
                     summary["skipped"]
                 )
+
+                st.metric("Unreadable or failed images", summary["failed"])
+                if summary["removed_stale"]:
+                    st.info(f"Removed {summary['removed_stale']} outdated search records.")
 
                 if summary["inserted"] > 0:
                     st.success(

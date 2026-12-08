@@ -1,6 +1,11 @@
+"""Index valid local images without loading Milvus in the CLIP process."""
+
+from io import BytesIO
 from pathlib import Path
-from PIL import Image
 import hashlib
+
+from PIL import Image, UnidentifiedImageError
+
 from encoder import load_model, encode_images
 from vector_store import MilvusSearchWorker
 
@@ -10,123 +15,121 @@ VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def calculate_hash(image_path):
-    with open(image_path, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
-
-
-def filter_unique_images(images, existing_hashes):
-    seen_hashes = set(existing_hashes)
-    unique_images = []
-
-    for image_path in images:
-        image_hash = calculate_hash(image_path)
-
-        if image_hash not in seen_hashes:
-            seen_hashes.add(image_hash)
-            unique_images.append(image_path)
-
-    return unique_images
+    return hashlib.sha256(Path(image_path).read_bytes()).hexdigest()
 
 
 def discover_images(image_dir=IMAGE_DIR):
-    # Find all valid image files
-    # Return list of image paths
-    images = [
-        str(p)
-        for p in image_dir.rglob("*")
-        if p.is_file()
-        and p.suffix.lower() in VALID_EXTENSIONS
-    ]
-    return sorted(images)
-
-
-def generate_records(images, model, processor):
-    records = []
-
-    for start in range(0, len(images), BATCH_SIZE):
-        # 1. Select batch paths
-        batch_paths = images[start:start + BATCH_SIZE]
-
-        # 2. Load images using PIL
-        batch_images = [
-            Image.open(p).convert("RGB")
-            for p in batch_paths
-        ]
-
-        # 3. Call encode_images()
-        image_features = encode_images(batch_images, model, processor)
-
-        # 4. Pair paths and embeddings using zip()
-        img_embed_pair = zip(batch_paths, image_features)
-
-        # 5. Append dictionaries to records
-        for image_path, embedding in img_embed_pair:
-            records.append({
-                "image_path": Path(image_path).relative_to(IMAGE_DIR).as_posix(),
-                "image_hash": calculate_hash(image_path),
-                "embedding": embedding.tolist()
-            })
-
-    return records
-
-def index_new_images(vector_store, model, processor):
-
-    images = discover_images(IMAGE_DIR)
-
-    existing_hashes = vector_store.get_existing_hashes()
-
-    new_images = filter_unique_images(
-        images, existing_hashes
+    return sorted(
+        path for path in Path(image_dir).rglob("*")
+        if path.is_file() and path.suffix.lower() in VALID_EXTENSIONS
     )
+
+
+def read_image(image_path):
+    """Use the same bytes for the hash and CLIP pixels."""
+    data = Path(image_path).read_bytes()
+    with Image.open(BytesIO(data)) as source:
+        pixels = source.convert("RGB")
+        pixels.load()
+    return hashlib.sha256(data).hexdigest(), pixels
+
+
+def generate_records(candidates, model, processor):
+    """Return embeddings and count encoding failures; candidates are (path, hash, pixels)."""
+    records = []
+    failed = 0
+    for start in range(0, len(candidates), BATCH_SIZE):
+        batch = candidates[start:start + BATCH_SIZE]
+        try:
+            embeddings = encode_images([pixels for _, _, pixels in batch], model, processor)
+            if len(embeddings) != len(batch):
+                raise ValueError("CLIP returned the wrong number of embeddings")
+            pairs = zip(batch, embeddings)
+        except Exception:
+            # One problematic image should not block the other images in its batch.
+            pairs = []
+            for candidate in batch:
+                try:
+                    embedding = encode_images([candidate[2]], model, processor)
+                    if len(embedding) != 1:
+                        raise ValueError("CLIP returned the wrong number of embeddings")
+                    pairs.append((candidate, embedding[0]))
+                except Exception as error:
+                    failed += 1
+                    print(f"Could not encode {candidate[0]}: {error}")
+        for (path, image_hash, _), embedding in pairs:
+            records.append({
+                "image_path": path,
+                "image_hash": image_hash,
+                "embedding": embedding.tolist(),
+            })
+    return records, failed
+
+
+def index_new_images(vector_store, model=None, processor=None, image_dir=IMAGE_DIR):
+    image_dir = Path(image_dir)
+    images = discover_images(image_dir)
+    indexed = vector_store.get_indexed_records()
+    candidates = []
+    current = {}
+    failed = 0
+    for image_path in images:
+        relative_path = image_path.relative_to(image_dir).as_posix()
+        try:
+            image_hash, pixels = read_image(image_path)
+        except (OSError, ValueError, UnidentifiedImageError) as error:
+            failed += 1
+            print(f"Could not read {image_path}: {error}")
+            continue
+        current[relative_path] = image_hash
+        candidates.append((relative_path, image_hash, pixels))
+
+    stale_ids = [
+        row["id"] for row in indexed
+        if current.get(row.get("image_path")) != row.get("image_hash")
+    ]
+    if stale_ids:
+        vector_store.delete_records(stale_ids)
+
+    indexed_hashes = {
+        row["image_hash"] for row in indexed
+        if row["id"] not in stale_ids and row.get("image_hash")
+    }
+    known_hashes = set(indexed_hashes)
+    new_candidates = []
+    skipped = 0
+    for candidate in candidates:
+        if candidate[1] in known_hashes:
+            skipped += 1
+        else:
+            known_hashes.add(candidate[1])
+            new_candidates.append(candidate)
 
     summary = {
         "discovered": len(images),
-        "existing_hashes": len(existing_hashes),
-        "skipped": len(images) - len(new_images),
-        "inserted": 0
+        "existing_hashes": len(indexed_hashes),
+        "skipped": skipped,
+        "failed": failed,
+        "inserted": 0,
+        "removed_stale": len(stale_ids),
     }
-
-    if not new_images:
-        return summary
-
-    records = generate_records(
-        new_images,
-        model,
-        processor
-    )
-
-    result = vector_store.insert(records)
-
-    summary["inserted"] = result["insert_count"]
-
+    if new_candidates:
+        if model is None or processor is None:
+            model, processor = load_model()
+        records, encoding_failures = generate_records(new_candidates, model, processor)
+        summary["failed"] += encoding_failures
+        if records:
+            result = vector_store.insert(records)
+            summary["inserted"] = int(result["insert_count"])
     return summary
 
+
 def main():
-    # 1. Discover images
-    images = discover_images(IMAGE_DIR)
-
-    # Milvus/gRPC/FAISS live only in this worker subprocess. The parent process
-    # can use PyTorch without loading a second OpenMP runtime or forking gRPC.
     with MilvusSearchWorker(create_if_missing=True) as vector_store:
-        existing_hashes = vector_store.get_existing_hashes()
-        new_images = filter_unique_images(images, existing_hashes)
+        summary = index_new_images(vector_store)
+    for key, value in summary.items():
+        print(f"{key}: {value}")
 
-        print("Total images discovered:", len(images))
-        print("Existing hashes:", len(existing_hashes))
-        print("Images to index:", len(new_images))
-        print("Skipped images:", len(images) - len(new_images))
-
-        # If all images are indexed, CLIP does not need to be loaded.
-        if not new_images:
-            print("No new images to index.")
-            return
-
-        model, processor = load_model()
-        records = generate_records(new_images, model, processor)
-        result = vector_store.insert(records)
-
-        print("Insertion result:", result)
-        print("Total records generated:", len(records))
 
 if __name__ == "__main__":
     main()

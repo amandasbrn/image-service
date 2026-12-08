@@ -1,3 +1,6 @@
+"""Maintenance-only duplicate experiment; writes a file into downloads."""
+
+import argparse
 from pathlib import Path
 from PIL import Image
 import hashlib
@@ -40,8 +43,15 @@ def discover_images(image_dir=IMAGE_DIR):
     return sorted(images)
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--confirm-create-duplicate", action="store_true", required=True)
+    parser.parse_args()
     # 1. Discover images
     images = discover_images(IMAGE_DIR)
+
+    if not images:
+        print("No images are available for the duplicate experiment.")
+        return
 
     for image_path in images:
         calc_hash = calculate_hash(image_path)

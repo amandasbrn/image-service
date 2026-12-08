@@ -7,6 +7,7 @@ from vector_store import (
     COLLECTION_NAME,
     create_collection,
     get_existing_hashes,
+    get_indexed_records,
     insert_embeddings,
     search_embeddings,
 )
@@ -27,6 +28,10 @@ def handle_request(client, command, payload):
         return [dict(hit) for hit in results]
     if command == "get_existing_hashes":
         return sorted(get_existing_hashes(client))
+    if command == "get_indexed_records":
+        return get_indexed_records(client)
+    if command == "delete_records":
+        return client.delete(collection_name=COLLECTION_NAME, ids=payload)
     if command == "insert":
         result = insert_embeddings(client, payload)
         return {
