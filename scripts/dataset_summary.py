@@ -102,8 +102,9 @@ def load_manifest_summary(download_dir=DOWNLOAD_DIR):
     }
 
 
-def load_index_summary():
-    lock_path = SEARCH_SERVICE_DIR / "images.db" / "LOCK"
+def ensure_milvus_unlocked(search_service_dir=SEARCH_SERVICE_DIR):
+    """Fail before starting a second local Milvus owner."""
+    lock_path = Path(search_service_dir) / "images.db" / "LOCK"
     if lock_path.is_file():
         with lock_path.open("rb") as lock_file:
             try:
@@ -111,10 +112,14 @@ def load_index_summary():
             except BlockingIOError as error:
                 raise RuntimeError(
                     "Milvus is already owned by another process. "
-                    "Stop Streamlit before using --include-indexed."
+                    "Stop Streamlit before starting standalone Milvus work."
                 ) from error
             else:
                 fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+
+def load_index_summary():
+    ensure_milvus_unlocked()
 
     sys.path.insert(0, str(SEARCH_SERVICE_DIR))
     from vector_store import MilvusSearchWorker

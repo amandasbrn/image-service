@@ -1,0 +1,101 @@
+query,rank,relative_image_path,cosine_similarity,relevant_by_manifest,manifest_classes
+Airplane,1,4a395d01-38f7-4b1c-9ec1-d106caff5f09.jpg,0.26487576961517334,true,Airplane
+Airplane,2,b45a21b8-0100-4f6c-b5fd-5b68827dbbd5.jpg,0.25657546520233154,true,Airplane
+Airplane,3,a47221a8-9c91-40eb-a4fa-d2d9cd77b4f0.jpg,0.25450921058654785,true,Airplane
+Airplane,4,c7fbf227-ffa9-4b64-8a5f-25123b8493b1.jpg,0.2516000270843506,true,Airplane
+Airplane,5,3b843cd2-752f-4ef3-8c93-611d8bb06721.jpg,0.2369336485862732,true,Airplane
+Beach,1,80424902-b459-47c6-9e16-66894588a3a2.jpg,0.2636983394622803,true,Beach
+Beach,2,e82a357c-d1a7-4443-acad-3b7f89c9d7c9.jpg,0.24548518657684326,true,Beach
+Beach,3,fa0d3381-5b6c-4e2e-9ec5-987b006c34f1.jpg,0.2402477264404297,true,Beach
+Beach,4,804047c8-0342-458c-bf86-4704ea2b97dc.jpg,0.23549771308898926,false,Snowy mountain
+Beach,5,571746f2-f956-4f85-a882-5d9b9e60ca84.jpg,0.22920453548431396,true,Beach
+Bicycle,1,455557db-4ee5-4c9b-9a3e-40ec1c852b17.jpg,0.3061445951461792,true,Bicycle
+Bicycle,2,e58c9c13-572f-4288-baf8-4aa3331a3130.jpg,0.2870323657989502,true,Bicycle
+Bicycle,3,1066022b-52b2-4526-9b51-1042c84b788f.jpg,0.28446459770202637,true,Bicycle
+Bicycle,4,25ee41ea-8f6d-4aaf-bbc4-225cd02d0271.jpg,0.28244924545288086,true,Bicycle
+Bicycle,5,4043ff44-285c-40f3-90e6-5d4a543c5990.jpg,0.2768503427505493,true,Bicycle
+Butterfly,1,edc6d028-8bf4-4f0b-b590-dcaace881890.jpg,0.28963565826416016,true,Butterfly
+Butterfly,2,cd0c7545-b0d6-4cf3-8f83-cb4b089f9b87.jpg,0.28427088260650635,true,Butterfly
+Butterfly,3,06acda9e-c727-4d8a-a5d9-2ddc5f58540e.jpg,0.27763891220092773,true,Butterfly
+Butterfly,4,815c19b5-61bf-4890-bb79-c5dafbcbfe3d.jpg,0.27401816844940186,true,Butterfly
+Butterfly,5,e30c5a44-14dc-49cc-8aa2-3b060f12293d.jpg,0.2672322988510132,true,Butterfly
+Cat,1,b9bbd2be-a68e-4d2c-ad85-f43000cb8d55.jpg,0.25656795501708984,true,Cat
+Cat,2,1c5442f6-6bb6-4ab7-b603-f598e7579dd2.jpg,0.25148433446884155,true,Cat
+Cat,3,455557db-4ee5-4c9b-9a3e-40ec1c852b17.jpg,0.24625849723815918,false,Bicycle
+Cat,4,aafaf91c-4d64-4f2e-b8ec-d7e77131b888.jpg,0.24624347686767578,true,Cat
+Cat,5,3d32b0c5-58b3-4e38-b034-cd6c8d674d73.jpg,0.2461426854133606,true,Cat
+Chair,1,e231d46f-de47-4654-aa93-3b6be315ce18.jpg,0.29772651195526123,true,Chair
+Chair,2,ddaf2f73-6b73-49c3-ba72-d9af4bf14a35.jpg,0.27797985076904297,true,Chair
+Chair,3,bc175e7f-6dc6-4b15-9d56-b5ca39df98c4.jpg,0.26541709899902344,true,Chair
+Chair,4,fcdc1325-082d-4966-83ea-44e7d2acc59d.jpg,0.24830085039138794,false,Guitar
+Chair,5,43b00feb-26e6-427f-8755-f4ce5f048e76.jpg,0.24587464332580566,true,Chair
+Coffee cup,1,d68755dc-9c74-482e-b004-284406c78cdd.jpg,0.28866684436798096,true,Coffee cup
+Coffee cup,2,4fc757ae-f885-490d-b41d-d48cc26b2fa9.jpg,0.276311993598938,true,Coffee cup
+Coffee cup,3,bf5e0bed-3d27-4082-9f70-3322c8ef8169.jpg,0.2741457223892212,true,Coffee cup
+Coffee cup,4,fcdc1325-082d-4966-83ea-44e7d2acc59d.jpg,0.23506206274032593,false,Guitar
+Coffee cup,5,6c7798cc-1dd0-4242-891a-1bbd51fd91f4.jpg,0.22522622346878052,true,Coffee cup
+Desert,1,1fd5c4f0-f841-4068-ae24-01c241cc2ab5.jpg,0.2745460271835327,true,Desert
+Desert,2,571746f2-f956-4f85-a882-5d9b9e60ca84.jpg,0.26256752014160156,false,Beach
+Desert,3,010993a7-acfb-4412-adb3-5b80877fbd65.jpg,0.2617398500442505,true,Desert
+Desert,4,804047c8-0342-458c-bf86-4704ea2b97dc.jpg,0.23147094249725342,false,Snowy mountain
+Desert,5,fcdc1325-082d-4966-83ea-44e7d2acc59d.jpg,0.2307354211807251,false,Guitar
+Elephant,1,0e4f4b12-3806-465e-ae91-c76572ac3560.jpg,0.28467369079589844,true,Elephant
+Elephant,2,146f30d7-823b-40b4-ba51-0724599a01e8.jpg,0.27850818634033203,true,Elephant
+Elephant,3,b5b6fed0-7b25-4dae-a649-f8e702423531.jpg,0.2694138288497925,true,Elephant
+Elephant,4,1a915df7-1813-4510-a911-459da7bc4a7a.jpg,0.2668116092681885,true,Elephant
+Elephant,5,fa4e8d9f-6230-41a3-a29a-0ef79a8f0d9a.jpg,0.2479129433631897,true,Elephant
+Golden retriever,1,6a712719-b02e-45d1-b19c-4f77ba54df02.jpg,0.3145383596420288,true,Golden retriever
+Golden retriever,2,90d9aa30-7bb7-4067-bd64-88ecc16d35d4.jpg,0.29878222942352295,true,Golden retriever
+Golden retriever,3,d71ccfe8-f54e-4d5e-b1a1-6e8dc1acd32d.jpg,0.2942165732383728,true,Golden retriever
+Golden retriever,4,0dc48d91-cf3e-429f-9178-86c35acdf53b.jpg,0.29281437397003174,true,Golden retriever
+Golden retriever,5,73f22bdd-2124-4e41-b962-4b95429c7087.jpg,0.2924420237541199,true,Golden retriever
+Guitar,1,fcdc1325-082d-4966-83ea-44e7d2acc59d.jpg,0.30628275871276855,true,Guitar
+Guitar,2,3cd1082c-56f4-49be-bed2-1ecd62970740.jpg,0.2980692386627197,true,Guitar
+Guitar,3,123f79b7-555c-4e7a-af81-200ee21ae30b.jpg,0.2922762632369995,true,Guitar
+Guitar,4,52039660-50ce-48c3-b066-ea1989215559.jpg,0.26691746711730957,true,Guitar
+Guitar,5,2d06f97f-6a39-45c7-b1c5-b937c29948c3.jpg,0.24926209449768066,true,Guitar
+Laptop,1,25a909aa-8c3a-4cd9-a8f3-bba1645d429f.jpg,0.3047165870666504,true,Laptop
+Laptop,2,680f9aee-0abc-4270-946d-2752da367b0c.jpg,0.2971210479736328,true,Laptop
+Laptop,3,033e39a1-a5a0-4f3c-8810-2109ded70bb1.jpg,0.288491427898407,true,Laptop
+Laptop,4,3e49214f-3028-40a3-bdbf-42e20e6f22be.jpg,0.27591460943222046,true,Laptop
+Laptop,5,03764cd7-a8b3-4812-a576-ec8fa7d67056.jpg,0.2600749731063843,true,Laptop
+Penguin,1,89dcab49-7b74-4ec1-87f5-6c6d7d3cd025.jpg,0.3199812173843384,true,Penguin
+Penguin,2,434d0c48-316c-498d-b67b-049dd90905f0.jpg,0.2795799970626831,true,Penguin
+Penguin,3,f37d69fa-b2ce-426b-9d4f-6da743251f46.jpg,0.27659183740615845,true,Penguin
+Penguin,4,d1d57f85-45e8-4a7a-810a-a685dbfb76d4.jpg,0.27042627334594727,true,Penguin
+Penguin,5,33e09976-c3f9-436f-937a-8ca50fad10cf.jpg,0.2626446485519409,true,Penguin
+Pizza,1,4a4e5adc-c347-4006-88a0-84e1a69dba62.jpg,0.29625117778778076,true,Pizza
+Pizza,2,d2c2a172-1754-4630-b1e6-46472e83588a.jpg,0.2861388921737671,true,Pizza
+Pizza,3,fd4a9425-f69e-4e95-952f-69ac243431b3.jpg,0.27526938915252686,true,Pizza
+Pizza,4,7e31f2cc-076c-4360-8f0e-29e4f9df934f.jpg,0.27411729097366333,true,Pizza
+Pizza,5,6242ed40-af5c-4d89-a6dc-2ec8be69e953.jpg,0.2611781358718872,true,Pizza
+Snowy mountain,1,9952c869-c72d-4ed0-9e38-ab3cd0e04c49.jpg,0.2975931167602539,true,Snowy mountain
+Snowy mountain,2,de2943e6-cbf2-497d-b967-d22fac5cd03c.jpg,0.27366048097610474,true,Snowy mountain
+Snowy mountain,3,10384ca9-1399-4342-a441-87fd967adf13.jpg,0.26488733291625977,true,Snowy mountain
+Snowy mountain,4,571746f2-f956-4f85-a882-5d9b9e60ca84.jpg,0.2537882924079895,false,Beach
+Snowy mountain,5,6a712719-b02e-45d1-b19c-4f77ba54df02.jpg,0.2529052495956421,false,Golden retriever
+Sports car,1,461a2953-5355-4cdb-941d-3bb474337fd1.jpg,0.2772102355957031,true,Sports car
+Sports car,2,b0db592d-6f09-42c0-8001-7764dfbb957a.jpg,0.2725849151611328,true,Sports car
+Sports car,3,fff8a3c9-a2b7-4f03-85fb-2f67311f3a9a.jpg,0.26551735401153564,true,Sports car
+Sports car,4,f813ff9f-037d-4049-9c94-fd677ff715a4.jpg,0.26309633255004883,true,Sports car
+Sports car,5,d3aba1fe-23bd-49aa-a286-76c17f3b47ca.jpg,0.2529417872428894,true,Sports car
+Strawberry,1,738f34b1-05bc-4547-9524-42b41a65cb08.jpg,0.3093893527984619,true,Strawberry
+Strawberry,2,6b5aa7aa-4ad3-4748-b9cc-4a2bac797031.jpg,0.29488372802734375,true,Strawberry
+Strawberry,3,1c4bb945-a5c0-4799-b682-bc1e13415be3.jpg,0.2929074764251709,true,Strawberry
+Strawberry,4,deb985b9-6326-4872-91ba-bd503d869de8.jpg,0.291770339012146,true,Strawberry
+Strawberry,5,33990713-903b-4ecf-ae98-bfbf53f3f63f.jpg,0.26704978942871094,true,Strawberry
+Sushi,1,44afb152-476a-4729-8076-c282c6f7eed7.jpg,0.3100714087486267,true,Sushi
+Sushi,2,fed09a63-b3fb-48f8-9e23-c88a9a47ac81.jpg,0.27839112281799316,true,Sushi
+Sushi,3,581fd956-cca1-4e26-b19e-334b9f55120d.jpg,0.27319586277008057,true,Sushi
+Sushi,4,bcaa3ebb-e40e-41d6-8fcb-09856b067ca0.jpg,0.2688288688659668,true,Sushi
+Sushi,5,4d68e513-87ad-4c35-b7d5-5965c83f9e99.jpg,0.2679903507232666,true,Sushi
+Train,1,79e527a4-697c-4c5a-8313-cb67851e106f.jpg,0.27543139457702637,true,Train
+Train,2,2c1e14d5-29bc-41ec-a1ce-93ab7faac7cc.jpg,0.27422988414764404,true,Train
+Train,3,f949a1e0-366d-4f5e-a48c-6b920f3a0225.jpg,0.2648913860321045,true,Train
+Train,4,791fcfdc-d205-498f-8350-acea6fd57894.jpg,0.25931644439697266,true,Train
+Train,5,602560c6-f3b9-4407-9734-2312d937eee8.jpg,0.25860869884490967,true,Train
+Waterfall,1,0dd69f8c-00b2-46e7-b9e4-1914ce229b14.jpg,0.2960127592086792,true,Waterfall
+Waterfall,2,81e4c548-3d9d-40c5-a7f8-bc104185294d.jpg,0.2882392406463623,true,Waterfall
+Waterfall,3,49c27faa-1ded-4734-b063-ebe3786187a7.jpg,0.28563904762268066,true,Waterfall
+Waterfall,4,15b01e0c-d4c4-4b13-8b80-8f9b90b52e31.jpg,0.2766532897949219,true,Waterfall
+Waterfall,5,bb374f37-4310-4e37-a440-a6f57acdec18.jpg,0.2707183361053467,true,Waterfall

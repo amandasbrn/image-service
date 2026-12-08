@@ -1,0 +1,22 @@
+row_type,query,manifest_relevant_count,indexed_reference_count,missing_reference_count,retrieved_count,precision_at_1,precision_at_3,precision_at_5,recall_at_5
+class,Airplane,5,5,0,5,1.0,1.0,1.0,1.0
+class,Beach,5,5,0,5,1.0,1.0,0.8,0.8
+class,Bicycle,5,5,0,5,1.0,1.0,1.0,1.0
+class,Butterfly,5,5,0,5,1.0,1.0,1.0,1.0
+class,Cat,5,5,0,5,1.0,0.6666666666666666,0.8,0.8
+class,Chair,5,5,0,5,1.0,1.0,0.8,0.8
+class,Coffee cup,5,5,0,5,1.0,1.0,0.8,0.8
+class,Desert,5,5,0,5,1.0,0.6666666666666666,0.4,0.4
+class,Elephant,5,5,0,5,1.0,1.0,1.0,1.0
+class,Golden retriever,5,5,0,5,1.0,1.0,1.0,1.0
+class,Guitar,5,5,0,5,1.0,1.0,1.0,1.0
+class,Laptop,5,5,0,5,1.0,1.0,1.0,1.0
+class,Penguin,5,5,0,5,1.0,1.0,1.0,1.0
+class,Pizza,5,5,0,5,1.0,1.0,1.0,1.0
+class,Snowy mountain,5,5,0,5,1.0,1.0,0.6,0.6
+class,Sports car,5,5,0,5,1.0,1.0,1.0,1.0
+class,Strawberry,5,5,0,5,1.0,1.0,1.0,1.0
+class,Sushi,5,5,0,5,1.0,1.0,1.0,1.0
+class,Train,5,5,0,5,1.0,1.0,1.0,1.0
+class,Waterfall,5,5,0,5,1.0,1.0,1.0,1.0
+macro_average,MACRO_AVERAGE,,,,,1.0,0.9666666666666667,0.91,0.91

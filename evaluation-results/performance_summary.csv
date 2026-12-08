@@ -1,0 +1,9 @@
+metric,value,unit,sample_count
+model_initialization,1.6778270830400288,seconds,1
+milvus_initialization,0.4815998747944832,seconds,1
+text_encoding_mean,6.370687508024275,milliseconds,30
+text_encoding_median,6.053729564882815,milliseconds,30
+vector_retrieval_mean,1.3934513553977013,milliseconds,30
+vector_retrieval_median,1.2946039205417037,milliseconds,30
+warm_search_latency_mean,7.764497275153796,milliseconds,30
+warm_search_latency_median,7.3527294443920255,milliseconds,30

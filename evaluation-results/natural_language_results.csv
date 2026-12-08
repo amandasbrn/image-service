@@ -1,0 +1,31 @@
+query,rank,relative_image_path,cosine_similarity
+An animal with a long trunk,1,0e4f4b12-3806-465e-ae91-c76572ac3560.jpg,0.2927442789077759
+An animal with a long trunk,2,146f30d7-823b-40b4-ba51-0724599a01e8.jpg,0.28645992279052734
+An animal with a long trunk,3,1a915df7-1813-4510-a911-459da7bc4a7a.jpg,0.2678699493408203
+A vehicle powered by pedalling,1,e58c9c13-572f-4288-baf8-4aa3331a3130.jpg,0.29230809211730957
+A vehicle powered by pedalling,2,1066022b-52b2-4526-9b51-1042c84b788f.jpg,0.2868063449859619
+A vehicle powered by pedalling,3,4043ff44-285c-40f3-90e6-5d4a543c5990.jpg,0.2765781283378601
+A wooden musical instrument with strings,1,fcdc1325-082d-4966-83ea-44e7d2acc59d.jpg,0.29978084564208984
+A wooden musical instrument with strings,2,2d06f97f-6a39-45c7-b1c5-b937c29948c3.jpg,0.2927871346473694
+A wooden musical instrument with strings,3,123f79b7-555c-4e7a-af81-200ee21ae30b.jpg,0.27713680267333984
+Water flowing down a cliff,1,bb374f37-4310-4e37-a440-a6f57acdec18.jpg,0.2902349829673767
+Water flowing down a cliff,2,49c27faa-1ded-4734-b063-ebe3786187a7.jpg,0.2803760766983032
+Water flowing down a cliff,3,81e4c548-3d9d-40c5-a7f8-bc104185294d.jpg,0.27675843238830566
+A landscape covered in snow,1,9952c869-c72d-4ed0-9e38-ab3cd0e04c49.jpg,0.2797513008117676
+A landscape covered in snow,2,571746f2-f956-4f85-a882-5d9b9e60ca84.jpg,0.2739577293395996
+A landscape covered in snow,3,804047c8-0342-458c-bf86-4704ea2b97dc.jpg,0.26451098918914795
+A black and white bird that cannot fly,1,cd0c7545-b0d6-4cf3-8f83-cb4b089f9b87.jpg,0.24096697568893433
+A black and white bird that cannot fly,2,010993a7-acfb-4412-adb3-5b80877fbd65.jpg,0.24041849374771118
+A black and white bird that cannot fly,3,89dcab49-7b74-4ec1-87f5-6c6d7d3cd025.jpg,0.23942619562149048
+Food topped with melted cheese,1,4a4e5adc-c347-4006-88a0-84e1a69dba62.jpg,0.2703816890716553
+Food topped with melted cheese,2,fd4a9425-f69e-4e95-952f-69ac243431b3.jpg,0.26833581924438477
+Food topped with melted cheese,3,d2c2a172-1754-4630-b1e6-46472e83588a.jpg,0.2635607123374939
+A furry animal with golden hair,1,6a712719-b02e-45d1-b19c-4f77ba54df02.jpg,0.28544795513153076
+A furry animal with golden hair,2,90d9aa30-7bb7-4067-bd64-88ecc16d35d4.jpg,0.27092111110687256
+A furry animal with golden hair,3,73f22bdd-2124-4e41-b962-4b95429c7087.jpg,0.26943087577819824
+Japanese food made with rice,1,4d68e513-87ad-4c35-b7d5-5965c83f9e99.jpg,0.293218731880188
+Japanese food made with rice,2,bcaa3ebb-e40e-41d6-8fcb-09856b067ca0.jpg,0.2860652208328247
+Japanese food made with rice,3,581fd956-cca1-4e26-b19e-334b9f55120d.jpg,0.2808264493942261
+A vehicle travelling through the sky,1,4a395d01-38f7-4b1c-9ec1-d106caff5f09.jpg,0.29516613483428955
+A vehicle travelling through the sky,2,a47221a8-9c91-40eb-a4fa-d2d9cd77b4f0.jpg,0.2924642562866211
+A vehicle travelling through the sky,3,b45a21b8-0100-4f6c-b5fd-5b68827dbbd5.jpg,0.26966172456741333
