@@ -1,0 +1,5 @@
+torch==2.15.0
+transformers==5.26.0
+pymilvus==3.0.4
+milvus-lite==3.2.2
+pillow==13.0.0
