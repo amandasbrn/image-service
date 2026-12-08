@@ -33,3 +33,4 @@ build/
 .vscode/
 downloads/
 python/.venv/
+python/images.db/
