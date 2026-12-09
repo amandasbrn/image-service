@@ -1,13 +1,14 @@
 # Screenshot capture guide
 
-The main README does not render screenshot links until the real files exist.
-Capture the running application and save the images in this directory with the
-exact names below.
+All six PNGs now exist and are displayed in the main README. They were visually
+reviewed locally during the final audit. The rules below also apply to any
+replacement captures. Public sharing and source-image attribution still require
+the author's review; see [submission checklist](../submission-checklist.md).
 
 | Filename | Capture |
 |---|---|
 | `01-search-overview.png` | Main Streamlit page with the search form and sidebar visible. |
-| `02-natural-language-search.png` | A descriptive query, three ranked images and similarity scores. |
+| `02-natural-language-search.png` | A descriptive query with Top-K set to five, ranked images and similarity scores. |
 | `03-download-and-index.png` | A completed sidebar download/index action with real counts. |
 | `04-mixed-category-search.png` | A query whose real results span more than one collection class. |
 | `05-error-handling.png` | A real handled warning or error, such as an empty query warning. |

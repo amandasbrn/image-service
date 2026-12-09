@@ -1,0 +1,19 @@
+query,rank,relative_image_path,cosine_similarity,manifest_collection_class
+Penguin,1,89dcab49-7b74-4ec1-87f5-6c6d7d3cd025.jpg,0.3199812173843384,Penguin
+Penguin,2,434d0c48-316c-498d-b67b-049dd90905f0.jpg,0.2795799970626831,Penguin
+Penguin,3,f37d69fa-b2ce-426b-9d4f-6da743251f46.jpg,0.27659183740615845,Penguin
+A black and white bird,1,89dcab49-7b74-4ec1-87f5-6c6d7d3cd025.jpg,0.2530755400657654,Penguin
+A black and white bird,2,33e09976-c3f9-436f-937a-8ca50fad10cf.jpg,0.2472442388534546,Penguin
+A black and white bird,3,f37d69fa-b2ce-426b-9d4f-6da743251f46.jpg,0.2374575138092041,Penguin
+A bird standing on ice,1,33e09976-c3f9-436f-937a-8ca50fad10cf.jpg,0.30179697275161743,Penguin
+A bird standing on ice,2,89dcab49-7b74-4ec1-87f5-6c6d7d3cd025.jpg,0.279100239276886,Penguin
+A bird standing on ice,3,f37d69fa-b2ce-426b-9d4f-6da743251f46.jpg,0.2617400884628296,Penguin
+A bird that cannot fly,1,455557db-4ee5-4c9b-9a3e-40ec1c852b17.jpg,0.23544949293136597,Bicycle
+A bird that cannot fly,2,89dcab49-7b74-4ec1-87f5-6c6d7d3cd025.jpg,0.22901535034179688,Penguin
+A bird that cannot fly,3,cd0c7545-b0d6-4cf3-8f83-cb4b089f9b87.jpg,0.22644317150115967,Butterfly
+A black and white penguin,1,89dcab49-7b74-4ec1-87f5-6c6d7d3cd025.jpg,0.323032021522522,Penguin
+A black and white penguin,2,33e09976-c3f9-436f-937a-8ca50fad10cf.jpg,0.29464560747146606,Penguin
+A black and white penguin,3,f37d69fa-b2ce-426b-9d4f-6da743251f46.jpg,0.28893929719924927,Penguin
+A black and white bird that cannot fly,1,cd0c7545-b0d6-4cf3-8f83-cb4b089f9b87.jpg,0.24096697568893433,Butterfly
+A black and white bird that cannot fly,2,010993a7-acfb-4412-adb3-5b80877fbd65.jpg,0.24041849374771118,Desert
+A black and white bird that cannot fly,3,89dcab49-7b74-4ec1-87f5-6c6d7d3cd025.jpg,0.23942619562149048,Penguin

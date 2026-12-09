@@ -19,43 +19,29 @@ The Streamlit application supports:
 - visible warnings and errors for invalid input, failed services and missing
   local files.
 
-Real screenshots are intentionally not embedded yet. This avoids broken links
-and fabricated UI images. Add the files below using the capture guide in
-[`docs/screenshots/README.md`](docs/screenshots/README.md), then enable their
-corresponding Markdown image blocks.
+The six real application screenshots below show search, collection, mixed
+results, input validation and a semantic limitation. Screenshot 03 records the
+later addition of five city-lights images; screenshots are demonstration evidence,
+not a new benchmark. See the [capture guide](docs/screenshots/README.md).
 
-| Planned screenshot | Purpose | Status |
-|---|---|---|
-| `01-search-overview.png` | Main search screen and controls | Awaiting real capture |
-| `02-natural-language-search.png` | Descriptive query with ranked results | Awaiting real capture |
-| `03-download-and-index.png` | Sidebar download and indexing summary | Awaiting real capture |
-| `04-mixed-category-search.png` | Results drawn from different classes | Awaiting real capture |
-| `05-error-handling.png` | A real warning or handled error | Awaiting real capture |
-| `06-semantic-limitation.png` | Optional example of a known limitation | Awaiting real capture |
-
-<!-- After docs/screenshots/01-search-overview.png exists, add:
 ![Semantic image search overview](docs/screenshots/01-search-overview.png)
--->
-<!-- After docs/screenshots/02-natural-language-search.png exists, add:
+
 ![Natural-language search results](docs/screenshots/02-natural-language-search.png)
--->
-<!-- After docs/screenshots/03-download-and-index.png exists, add:
+
 ![Download and index workflow](docs/screenshots/03-download-and-index.png)
--->
-<!-- After docs/screenshots/04-mixed-category-search.png exists, add:
+
 ![Mixed-category semantic results](docs/screenshots/04-mixed-category-search.png)
--->
-<!-- After docs/screenshots/05-error-handling.png exists, add:
+
 ![Handled application error](docs/screenshots/05-error-handling.png)
--->
-<!-- Optional: after docs/screenshots/06-semantic-limitation.png exists, add:
+
 ![Example semantic-search limitation](docs/screenshots/06-semantic-limitation.png)
--->
-<!-- Optional demonstration video: replace this comment with a real reviewed link. -->
 
 ## Key results
 
-### Verified dataset and index
+### Historical 100-image benchmark dataset and index
+
+All evaluation and performance figures below refer to the saved original
+100-image benchmark. They are not measurements of the expanded current dataset.
 
 | Measure | Result |
 |---|---:|
@@ -193,9 +179,11 @@ embeddings or change ranking.
 - Internet access for Openverse, Python packages and the first CLIP model load
 
 The current repository was verified with Python 3.11.15. Tests also pass on the
-installed Oracle JDK 27, but JDK 21 is the reproducible target declared in
-`pom.xml`. The application was validated on macOS; other operating systems were
-not part of this assessment.
+installed Oracle JDK 27.0.1.1. JDK 21 is the target declared in `pom.xml`, but
+was unavailable for the fresh-installation test and has not been runtime-tested.
+The fresh checkout was tested on macOS 26.6.2 (Apple Silicon); Windows and Linux
+were not tested. See [fresh-installation validation](docs/fresh-installation-validation.md)
+for the results and reused machine caches.
 
 ### 1. Clone and install
 
@@ -204,11 +192,10 @@ git clone https://github.com/amandasbrn/image-service.git
 cd image-service
 
 java -version
-python3 --version
+python3.11 --version
 
-python3 -m venv python/.venv
+python3.11 -m venv python/.venv
 source python/.venv/bin/activate
-python -m pip install --upgrade pip
 python -m pip install -r search-service/requirements.txt
 ```
 
@@ -252,7 +239,14 @@ python scripts/dataset_summary.py
 
 Starting with three images per class makes recovery from Openverse timeouts
 faster. The second run resumes incomplete classes; it does not discard successful
-downloads. The final command requests five manifest-backed images per class.
+downloads. The final collection command requests five manifest-backed images
+per class; the summary command reports the actual counts.
+
+For a small installation check, use
+`python scripts/collect_dataset.py --class-name Elephant --class-name Bicycle --limit 2`
+instead of collecting all classes. Openverse results and image availability can
+change, so a fresh collection can produce different images and evaluation scores.
+The published benchmark describes the saved evaluation run, not every future dataset.
 
 Manual alternative: start Streamlit as shown below, keep Java running, and use
 the **Download & Index** sidebar form. That path downloads and indexes in one UI
@@ -290,16 +284,20 @@ Open the local URL printed by Streamlit, normally
 Stop Streamlit first, then run:
 
 ```bash
-python scripts/evaluate_search.py
+python scripts/evaluate_search.py --output-dir evaluation-results/new-run
 ```
 
-Results are written to `evaluation-results/`. Restart Streamlit after the
-evaluation if you want to continue using the UI.
+Results are written to `evaluation-results/new-run/` so the historical CSVs in
+`evaluation-results/` are preserved. Choose a new directory for each run. A run
+against the current expanded collection is a new evaluation. Restart Streamlit
+after evaluation if you want to continue using the UI.
 
 ### 7. Stop safely
 
 Use `Ctrl+C` in the Java and Streamlit terminals. Wait for each process to exit.
-The Streamlit shutdown hook closes its Milvus worker. Standalone indexing and
+The Streamlit shutdown hook closes its Milvus worker. A terminal Ctrl+C can also
+print a worker `KeyboardInterrupt` traceback; the fresh test verified that its
+lock was released and the database reopened successfully. Standalone indexing and
 evaluation scripts close their worker when complete.
 
 Milvus Lite permits one owner of the local database. Never run Streamlit at the
@@ -310,7 +308,8 @@ configuration and other generated database files are excluded from Git.
 
 ## Dataset
 
-The final local assessment dataset contains five images for each class:
+The historical assessment benchmark contains five images for each of these
+20 collection classes:
 
 | Group | Classes |
 |---|---|
@@ -324,8 +323,19 @@ The final local assessment dataset contains five images for each class:
 title, tags, creator, licence, source URL and SHA-256 hash after a successful
 download. A manifest row is a **class association**, not an independently
 verified annotation. One image could legitimately be associated with more than
-one class, although the current validated collection has 100 unique images and
-100 associations.
+one class. The final audit on 9 December 2026 distinguishes three datasets:
+
+| Dataset | Classes | Associations | Unique files / hashes | Indexed embeddings |
+|---|---:|---:|---:|---:|
+| Historical benchmark | 20 | 100 | 100 / 100 | 100 at evaluation time |
+| Current local collection | 21 | 105 | 105 / 105 | 105 |
+| Separate fresh-installation sample | 2 | 4 | 4 / 4 | 4 |
+
+The current collection adds five `city lights` images shown in screenshot 03.
+All original 100 image hashes remain intact. The current index has zero duplicate
+embeddings; local validation found no missing files, hash mismatches or untracked
+images. The separate installation used Elephant and Bicycle. No historical
+evaluation was rerun for this audit.
 
 The automated collector is sequential and waits between requests. It records
 only valid saved images, preserves completed classes and reports incomplete or
@@ -349,6 +359,9 @@ failed classes instead of pretending that the requested total was collected.
 | Validation and visible error reporting | Invalid requests, failed downloads and unreadable images are reported instead of being silently treated as successful. | Some failures still require the user to retry collection or indexing. |
 
 ## Search evaluation
+
+The reported metrics, manual judgments and timing results are from the original
+100-image benchmark. Later demonstration downloads are excluded from those claims.
 
 ### Method
 
@@ -400,10 +413,9 @@ reference images and evaluation retrieves exactly five results: both are
 | Waterfall | 1.00 | 1.00 | 1.00 | 1.00 |
 | **Macro average** | **1.00** | **0.967** | **0.91** | **0.91** |
 
-Desert and Snowy mountain had the lowest Precision@5 and Recall@5. Their ranked
-results are available for inspection, but this README does not claim a cause;
-the result images need human review before drawing conclusions about visual
-confusion or label quality.
+Desert and Snowy mountain had the lowest Precision@5 and Recall@5. The pixel
+review in [error analysis](docs/error-analysis.md) distinguishes clear retrieval
+mistakes, partial visual overlap and weak-label issues; causes remain hypotheses.
 
 Detailed files:
 
@@ -423,9 +435,33 @@ not a ground-truth label or an automated metric.
 Raw paths, ranks and similarity scores are in
 [`natural_language_results.csv`](evaluation-results/natural_language_results.csv).
 
+### Error analysis
+
+Pixel review of all nine class-label mismatches found both genuine irrelevant
+results and limits in the weak reference labels. The bicycle and guitar results
+are clear retrieval errors. Other cases have real visual overlap: a beach image
+contains desert-like sand, and a Golden retriever image contains deep snow.
+One image collected as Snowy mountain visibly shows ocean waves; its Openverse
+title describes “waves as snowy mountains,” so its Beach retrieval is
+semantically reasonable even though the strict class metric marks it wrong.
+
+A six-query Penguin diagnostic also showed wording sensitivity. “Penguin,”
+“A black and white bird,” “A bird standing on ice,” and “A black and white
+penguin” each returned three Penguin images. “A bird that cannot fly” returned
+a bicycle, a Penguin and a butterfly, while the original longer query returned
+a butterfly, a dark landscape collected as Desert and a Penguin. This
+supports—but does not prove—the hypothesis that the abstract phrase “cannot
+fly” is harder for this CLIP retrieval setup than direct visible wording.
+
+See [`docs/error-analysis.md`](docs/error-analysis.md) for the nine mismatch
+rows and pixel observations. The supplied aggregate manual judgments are saved
+in [`manual_natural_language_judgments.csv`](evaluation-results/manual_natural_language_judgments.csv),
+and the exploratory ranks are in
+[`penguin_query_diagnostics.csv`](evaluation-results/penguin_query_diagnostics.csv).
+
 ## Automated testing
 
-All 24 automated tests passed in the verified run:
+All 24 automated tests passed again in the final audit on 9 December 2026:
 
 - 7 Java tests;
 - 11 dataset and evaluation tests; and
@@ -435,9 +471,9 @@ Run them from the repository root:
 
 ```bash
 ./mvnw test
-python3 -m unittest discover -s scripts -p 'test_*.py' -v
-python/.venv/bin/python -m unittest discover \
-  -s search-service -p 'test_*.py' -v
+source python/.venv/bin/activate
+python -m unittest discover -s scripts -p 'test_*.py' -v
+python -m unittest discover -s search-service -p 'test_*.py' -v
 ```
 
 The tests use loopback/mock Openverse responses, temporary files, invalid image
@@ -507,6 +543,9 @@ These are practical next steps, not part of the current implementation:
 └── search-service/images.db      # Generated Milvus Lite data; ignored by Git
 ```
 
-See [`docs/verification.md`](docs/verification.md) for the documentation claim
-and command audit. No credentials, downloaded image collection or local database
-should be committed.
+See the [submission checklist](docs/submission-checklist.md),
+[fresh installation report](docs/fresh-installation-validation.md), and
+[original documentation audit](docs/verification.md).
+The notebooks and `scripts/maintenance/` retain earlier development experiments;
+they are not setup instructions and should not be run for submission validation.
+No credentials, downloaded image collection or local database should be committed.

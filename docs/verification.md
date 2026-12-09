@@ -1,7 +1,9 @@
 # Documentation verification checklist
 
-Checked on 8 December 2026 against the current repository and local generated
-assessment artifacts.
+Historical check on 8 December 2026 against the original 100-image benchmark.
+For current counts, screenshots and final test results, see
+[submission checklist](submission-checklist.md) and
+[fresh installation validation](fresh-installation-validation.md).
 
 ## Claims verified from source or generated files
 
@@ -40,12 +42,11 @@ labels automatically.
 | `python scripts/evaluate_search.py` | Executed with Streamlit stopped to generate the current evaluation CSVs. |
 | `python scripts/dataset_summary.py` | Executed against the final manifest. |
 
-## Items still requiring the author
+## Follow-up status
 
-- Capture and review the five required real screenshots.
-- Optionally capture the semantic-limitation screenshot.
-- Optionally record and provide a demonstration video URL.
-- Re-check that screenshots and video contain no private paths, notifications or
-  unrelated content.
-- Confirm the manual descriptive-query relevance judgements if the dataset or
-  index is regenerated.
+- All six real screenshots have been supplied and locally inspected.
+- The optional video is unlinked and has not been reviewed for publication.
+- Original manual judgments are preserved in the separate manual CSV; they must
+  not be applied to a newly collected dataset without new review.
+- Image-use, notebook privacy and GitHub rendering checks are tracked in the
+  final submission checklist.
