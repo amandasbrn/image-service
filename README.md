@@ -240,22 +240,28 @@ Additional real captures are available in [docs/screenshots](docs/screenshots/):
 [error handling](docs/screenshots/05-error-handling.png), and
 [semantic limitation](docs/screenshots/06-semantic-limitation.png).
 
-## Testing and Search Evaluation
+## Automated Testing
 
-The latest verified test run passed all 24 tests:
+The latest run passed all 24 tests:
 
-| Suite | Result |
-|---|---:|
-| Java | 7 passed |
-| Dataset and evaluation scripts | 11 passed |
-| Python search service | 6 passed |
-| **Total** | **24 passed** |
+| Testing type | Tests | Result |
+|---|---:|---:|
+| Unit and isolated logic | 18 | Passed |
+| Component and integration | 6 | Passed |
+| **Automated total** | **24** | **Passed** |
 
-The tests use mocked or loopback Openverse responses, temporary files, synthetic
-vectors and isolated databases. Metric tests do not download images or load CLIP.
-Passing tests lowers risk but does not prove complete correctness. See the
-[fresh-installation report](docs/fresh-installation-validation.md) and
-[submission audit](docs/submission-checklist.md).
+JUnit and Mockito cover Java behavior. MockMvc checks the controller. Python
+`unittest` covers collection, metrics, indexing and the HTTP client. Tests use
+temporary files, mocked dependencies, local HTTP responses, synthetic embeddings
+and isolated databases. They include unit and component/integration checks; they
+are not all unit tests.
+
+Manual end-to-end validation is separate from these 24 tests. It covered live
+downloads, browser search, repeat indexing, persistence after restart and Milvus
+lock release. See the detailed [testing guide](docs/testing.md) and
+[fresh-installation report](docs/fresh-installation-validation.md).
+
+## Search Evaluation
 
 All results below refer to the original 100-image benchmark, not the current
 105-image local collection:
@@ -301,8 +307,7 @@ records, hash mismatches or duplicate embeddings were observed.
 - [Detailed architecture](docs/architecture.md) — implementation-level data flow.
 - [Error analysis](docs/error-analysis.md) — mismatch rows, pixel review and Penguin diagnostics.
 - [Fresh installation validation](docs/fresh-installation-validation.md) — same-laptop fresh-check evidence and limitations.
-- [Submission audit](docs/submission-checklist.md) — requirement checklist and remaining manual checks.
-- [Source and command verification](docs/verification.md) — implementation evidence.
+- [Testing guide](docs/testing.md) — automated test cases and manual validation.
 - [Evaluation CSVs](evaluation-results/) — preserved benchmark outputs and manual judgements.
 - [Screenshot capture guide](docs/screenshots/README.md) — screenshot provenance and sharing notes.
 

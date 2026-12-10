@@ -2,8 +2,7 @@
 
 All six PNGs exist and appear in the main README. They were reviewed locally
 during the final audit. These rules also apply to replacement captures. Review
-public sharing and source attribution before submission; see the [submission
-checklist](../submission-checklist.md).
+public sharing and source attribution before submission.
 
 | Filename | Capture |
 |---|---|
