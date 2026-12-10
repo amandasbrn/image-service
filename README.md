@@ -308,7 +308,6 @@ records, hash mismatches or duplicate embeddings were observed.
 - [Fresh installation validation](docs/fresh-installation-validation.md) — same-laptop fresh-check evidence and limitations.
 - [Testing guide](docs/testing.md) — automated test cases and manual validation.
 - [Evaluation CSVs](evaluation-results/) — preserved benchmark outputs and manual judgements.
-- [Screenshot capture guide](docs/screenshots/README.md) — screenshot provenance and sharing notes.
 
 ## Repository Structure
 
