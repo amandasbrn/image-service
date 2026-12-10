@@ -66,86 +66,83 @@ below.
 
 ## Setup and Run
 
-### Prerequisites
+Follow these steps from the repository root. Use one terminal for Java and one
+for Streamlit.
+
+### 1. Check prerequisites
 
 - Git
-- JDK 21 (the declared Maven target)
 - Python 3.11
+- JDK 21 target (development and testing used JDK 27; JDK 21 was not independently validated)
 - Internet access for packages, Openverse and the first CLIP model load
 
-**Java compatibility:** The Maven project targets Java 21. Development and
-testing were performed using JDK 27, which was the version installed on the
-development machine. Execution using JDK 21 has not been independently
-validated.
+The fresh-installation check used Python 3.11.15 on macOS Apple Silicon. It
+reused Maven, pip and Hugging Face caches on the same laptop. Windows and Linux
+were not tested. See the [fresh-installation report](docs/fresh-installation-validation.md).
 
-The fresh-installation check used Python 3.11.15 on macOS Apple Silicon.
-Windows and Linux were not tested. The check reused Maven, pip and Hugging Face
-caches on the same laptop. It was not a clean-machine test. See the
-[fresh-installation report](docs/fresh-installation-validation.md).
-
-### Clone and install
+### 2. Clone and install
 
 ```bash
 git clone https://github.com/amandasbrn/image-service.git
 cd image-service
-
-java -version
-python3.11 --version
 python3.11 -m venv python/.venv
 source python/.venv/bin/activate
 python -m pip install -r search-service/requirements.txt
 ```
 
-On Windows, use `python\.venv\Scripts\activate` and `mvnw.cmd`.
+On Windows, use `python\.venv\Scripts\activate` and `mvnw.cmd` instead of `./mvnw`.
 
-### Start Java
+### 3. Start the Java API
 
-In terminal A:
+Terminal A:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-Check the service:
+Check that it is running:
 
 ```bash
 curl http://localhost:8080/status
 ```
 
-The collection endpoint is:
+The download endpoint is `POST /images/download?query=Golden%20retriever&limit=5`.
+It returns found, downloaded, reused, failed and manifest-association counts.
 
-```text
-POST /images/download?query=Golden%20retriever&limit=5
-```
+### 4. Download and index with Streamlit (recommended)
 
-It reports found, downloaded, reused, failed and manifest-association counts.
-
-### Recommended collection and indexing: Streamlit
-
-In terminal B, activate the environment and start Streamlit:
+Terminal B:
 
 ```bash
 source python/.venv/bin/activate
 python -m streamlit run search-service/app.py
 ```
 
-Open the printed URL, normally `http://localhost:8501`. In the sidebar, enter
-a class, choose an image count and click **Download & Index**. The action calls
-Java, saves valid files, updates the manifest and indexes new images. Repeat for
-each class. This collected the historical 100-image benchmark and is the
-recommended reviewer workflow.
+Open `http://localhost:8501`. In the sidebar:
 
-For a small installation check, enter `Elephant` with `2` images and click
-**Download & Index**. Repeat with `Bicycle` and `2` images. Openverse can return
-different images over time, so fresh evaluation scores can differ.
+1. Enter a class name.
+2. Choose an image count.
+3. Click **Download & Index**.
 
-Standalone indexing is unnecessary when using **Download & Index**. Do not run
-`python search-service/index_images.py` while Streamlit owns the database.
+The button calls Java, saves valid files, updates the CSV manifest and indexes
+new images. Repeat for each class. This workflow collected the historical
+100-image benchmark.
 
-### Optional automated collection
+For a small installation check, download `Elephant` with limit `2`, then
+`Bicycle` with limit `2`. Openverse may return different images and scores on a
+new run.
 
-The sequential script is an optional command-line downloader. Its core logic is
-tested. It downloads through Java but does not index images:
+When using **Download & Index**, do not run `index_images.py` separately.
+
+### 5. Search
+
+Use the Streamlit search box. Enter a natural-language description and choose
+the number of results.
+
+### 6. Optional CLI collection and standalone indexing
+
+The sequential collector is optional. It uses the same Java endpoint, adds
+manifest rows, and does not index images:
 
 ```bash
 source python/.venv/bin/activate
@@ -153,34 +150,27 @@ python scripts/collect_dataset.py --limit 5 --dry-run
 python scripts/collect_dataset.py --limit 5
 ```
 
-During historical collection, repeated HTTP 500 responses blocked reliable
-completion through this path. These were upstream failures with an unconfirmed
-cause. They were not attributed to the script. Both workflows use the same Java
-endpoint and manifest logic. Stop Streamlit before indexing:
+Repeated HTTP 500 responses blocked reliable historical completion through this
+path. These were upstream failures with an unconfirmed cause, not failures
+attributed to the script.
+
+If you use the CLI collector, stop Streamlit first, then index and check Milvus:
 
 ```bash
 python search-service/index_images.py
 python scripts/dataset_summary.py --include-indexed
 ```
 
-### Search and evaluation
+### 7. Evaluate and test
 
-Use the Streamlit search box to enter a description and choose the result count.
-For offline evaluation, stop Streamlit first and use a new output directory. This
-keeps the historical CSVs untouched:
+Stop Streamlit before standalone evaluation. Use a new output directory so the
+historical CSVs stay unchanged:
 
 ```bash
 python scripts/evaluate_search.py --output-dir evaluation-results/new-run
 ```
 
-Milvus Lite has one owner at a time. Do not run Streamlit with standalone
-indexing, `dataset_summary.py --include-indexed` or evaluation. Stop Java and
-Streamlit with `Ctrl+C` and wait for the worker. The fresh check printed a
-shutdown `KeyboardInterrupt`, but released the lock and reopened the database.
-
-### Automated tests
-
-Run from the repository root:
+Run all tests from the repository root:
 
 ```bash
 ./mvnw test
@@ -188,6 +178,13 @@ source python/.venv/bin/activate
 python -m unittest discover -s scripts -p 'test_*.py' -v
 python -m unittest discover -s search-service -p 'test_*.py' -v
 ```
+
+### 8. Stop safely
+
+Milvus Lite allows one owner at a time. Do not run Streamlit together with
+standalone indexing, `dataset_summary.py --include-indexed` or evaluation. Stop
+Java and Streamlit with `Ctrl+C` and wait for the worker to exit. The fresh check
+printed a shutdown `KeyboardInterrupt`, but released the lock successfully.
 
 Generated downloads, virtual environments and `search-service/images.db` are
 excluded from Git.
