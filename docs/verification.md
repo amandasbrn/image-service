@@ -1,9 +1,9 @@
 # Documentation verification checklist
 
-Historical check on 8 December 2026 against the original 100-image benchmark.
-For current counts, screenshots and final test results, see
-[submission checklist](submission-checklist.md) and
-[fresh installation validation](fresh-installation-validation.md).
+This check covers the original 100-image benchmark from 8 December 2026.
+For current counts, screenshots and final tests, see the [submission
+checklist](submission-checklist.md) and [fresh installation
+validation](fresh-installation-validation.md).
 
 ## Claims verified from source or generated files
 
@@ -25,28 +25,27 @@ For current counts, screenshots and final test results, see
 | Raw descriptive-query ranks and scores | `evaluation-results/natural_language_results.csv` |
 | Generated images and databases are excluded from Git | `.gitignore` |
 
-The 28/30 descriptive-query relevance count is the supplied manual judgement of
-the 30 raw results. The evaluator intentionally does not assign those relevance
-labels automatically.
+The 28/30 descriptive-query count comes from the supplied manual review of 30
+raw results. The evaluator does not assign these labels automatically.
 
 ## Commands checked
 
 | Command | Verification |
 |---|---|
-| `./mvnw test` | Executed successfully: 7 Java tests passed. |
-| `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | Executed successfully: 11 dataset/evaluation tests passed. |
-| `python/.venv/bin/python -m unittest discover -s search-service -p 'test_*.py' -v` | Executed successfully: 6 search-service tests passed. |
-| `python scripts/collect_dataset.py --limit 5` | Source-checked; uses the implemented endpoint and resumes complete classes. |
-| `python search-service/index_images.py` | Source-checked; uses incremental hashing and the isolated worker. |
-| `python -m streamlit run search-service/app.py` | Source-checked and current local service observed on port 8501. |
-| `python scripts/evaluate_search.py` | Executed with Streamlit stopped to generate the current evaluation CSVs. |
-| `python scripts/dataset_summary.py` | Executed against the final manifest. |
+| `./mvnw test` | Passed: 7 Java tests. |
+| `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | Passed: 11 dataset/evaluation tests. |
+| `python/.venv/bin/python -m unittest discover -s search-service -p 'test_*.py' -v` | Passed: 6 search-service tests. |
+| `python scripts/collect_dataset.py --limit 5` | Source-checked. Uses the implemented endpoint and resumes complete classes. |
+| `python search-service/index_images.py` | Source-checked. Uses incremental hashing and the isolated worker. |
+| `python -m streamlit run search-service/app.py` | Source-checked. Local service observed on port 8501. |
+| `python scripts/evaluate_search.py` | Ran with Streamlit stopped and wrote the evaluation CSVs. |
+| `python scripts/dataset_summary.py` | Ran against the final manifest. |
 
 ## Follow-up status
 
-- All six real screenshots have been supplied and locally inspected.
-- The optional video is unlinked and has not been reviewed for publication.
-- Original manual judgments are preserved in the separate manual CSV; they must
-  not be applied to a newly collected dataset without new review.
-- Image-use, notebook privacy and GitHub rendering checks are tracked in the
-  final submission checklist.
+- All six real screenshots were supplied and inspected locally.
+- The optional video is unlinked and was not reviewed for publication.
+- Original manual judgments remain in a separate CSV. Do not apply them to a
+  new dataset without a new review.
+- The final submission checklist tracks image-use, notebook privacy and GitHub
+  rendering checks.

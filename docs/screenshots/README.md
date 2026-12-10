@@ -1,9 +1,9 @@
 # Screenshot capture guide
 
-All six PNGs now exist and are displayed in the main README. They were visually
-reviewed locally during the final audit. The rules below also apply to any
-replacement captures. Public sharing and source-image attribution still require
-the author's review; see [submission checklist](../submission-checklist.md).
+All six PNGs exist and appear in the main README. They were reviewed locally
+during the final audit. These rules also apply to replacement captures. Review
+public sharing and source attribution before submission; see the [submission
+checklist](../submission-checklist.md).
 
 | Filename | Capture |
 |---|---|
@@ -16,23 +16,18 @@ the author's review; see [submission checklist](../submission-checklist.md).
 
 ## Capture rules
 
-1. Use the real running application. Do not generate or mock screenshots.
-2. Keep the browser window and zoom level consistent across captures.
-3. Crop only unused desktop area; do not alter results, ranks or scores.
-4. Remove usernames, local absolute paths, notifications, tokens and unrelated
-   browser tabs from the frame.
-5. Use only images displayed by the assessment application and confirm that the
-   intended submission method is consistent with the assignment and source
-   image licence requirements.
-6. Check every screenshot against the final application before enabling its
-   README image link.
+1. Use the real application. Do not generate or mock screenshots.
+2. Keep the browser size and zoom consistent.
+3. Crop only unused desktop space. Do not change results, ranks or scores.
+4. Remove usernames, absolute paths, notifications, tokens and unrelated tabs.
+5. Use only images shown by the assessment application. Check the assignment's
+   image-use and licence rules before sharing them.
+6. Check each screenshot against the final application before linking it in README.
 
-After a file exists, uncomment or add its matching block in the README, for
-example:
+After a file exists, add its matching README image link. Example:
 
 ```markdown
 ![Semantic image search overview](docs/screenshots/01-search-overview.png)
 ```
 
-An optional demonstration video can be linked near the screenshot section after
-the real recording has been reviewed for the same privacy and image-use rules.
+Add a demonstration video only after reviewing its privacy and image-use rules.
