@@ -5,9 +5,10 @@ Learning Engineer take-home assessment. A user can search with natural language,
 such as “an animal with a long trunk”, and see the most similar images ranked by
 a pretrained CLIP model and Milvus Lite.
 
-The project also includes reproducible Openverse collection, CSV metadata
-tracking, incremental indexing, dataset validation, retrieval evaluation and
-automated tests. It does not train or fine-tune a model.
+The project also includes Openverse collection through the Java endpoint, CSV
+metadata tracking, an optional sequential collection script, incremental
+indexing, dataset validation, retrieval evaluation and automated tests. It does
+not train or fine-tune a model.
 
 ## Demonstration
 
@@ -95,7 +96,7 @@ flowchart TB
 
     subgraph COLLECTION["1. Image Collection"]
         direction LR
-        AUTO["Automated collection script<br/>scripts/collect_dataset.py"]
+        AUTO["Optional automated collection script<br/>scripts/collect_dataset.py"]
         JAVA["Java Spring Boot<br/>POST /images/download"]
         OPENVERSE["Openverse API"]
         IMAGES[("Local image storage<br/>downloads/")]
@@ -123,8 +124,8 @@ flowchart TB
         EVALCSV["Evaluation and timing CSVs"]
     end
 
-    AUTO -->|class query and limit| JAVA
-    UI -->|Download & Index: download request| JAVA
+    AUTO -.->|class query and limit| JAVA
+    UI -->|Primary benchmark workflow:<br/>Download & Index| JAVA
     JAVA -->|search query| OPENVERSE
     OPENVERSE -->|metadata and image URLs| JAVA
     JAVA -->|successfully downloaded files| IMAGES
@@ -161,7 +162,7 @@ embeddings or change ranking.
 | Area | Technology | Role |
 |---|---|---|
 | Image API | Java 21, Spring Boot 4.2 | Openverse requests, validation, retries and downloads |
-| Collection client | Python 3.11, Requests | Reproducible sequential 20-class collection |
+| Collection client | Python 3.11, Requests | Optional sequential 20-class collection script |
 | ML model | `openai/clip-vit-base-patch32` | Shared image and text embedding space |
 | Image handling | Pillow | Decode images and convert pixels to RGB |
 | Vector search | Milvus Lite, PyMilvus | Local embedding storage and cosine Top-K search |
@@ -225,9 +226,21 @@ POST /images/download?query=Golden%20retriever&limit=5
 It returns structured counts for results found, downloaded, reused, failed and
 manifest associations.
 
+There are two collection workflows. The optional automated script runs classes
+sequentially and its core logic is covered by tests. During live collection,
+repeated HTTP 500 responses prevented it from completing the benchmark reliably.
+The historical 100-image benchmark was collected by manually triggering the
+same **Download & Index** workflow in Streamlit. This allowed individual class
+requests to be controlled and retried when needed. Both workflows call the same
+Java REST endpoint and populate the same CSV manifest after successful downloads.
+The HTTP 500 responses are observed upstream request failures; their root cause
+was not confirmed, and they are not attributed to the collection script.
+
 ### 3. Collect the dataset
 
 In terminal B, keep Java running and activate the virtual environment:
+
+Optional automated collection path:
 
 ```bash
 source python/.venv/bin/activate
@@ -237,10 +250,12 @@ python scripts/collect_dataset.py --limit 5
 python scripts/dataset_summary.py
 ```
 
-Starting with three images per class makes recovery from Openverse timeouts
-faster. The second run resumes incomplete classes; it does not discard successful
-downloads. The final collection command requests five manifest-backed images
-per class; the summary command reports the actual counts.
+Starting with three images per class makes recovery from Openverse errors faster.
+The second run resumes incomplete classes; it does not discard successful
+downloads. The final collection command requests five manifest-backed images per
+class; the summary command reports the actual counts. This script was implemented
+and tested, but it was not the method that successfully completed the historical
+benchmark because of the observed repeated HTTP 500 responses.
 
 For a small installation check, use
 `python scripts/collect_dataset.py --class-name Elephant --class-name Bicycle --limit 2`
@@ -248,9 +263,12 @@ instead of collecting all classes. Openverse results and image availability can
 change, so a fresh collection can produce different images and evaluation scores.
 The published benchmark describes the saved evaluation run, not every future dataset.
 
-Manual alternative: start Streamlit as shown below, keep Java running, and use
-the **Download & Index** sidebar form. That path downloads and indexes in one UI
-action. Do not run the standalone indexer at the same time.
+Historical benchmark collection: start Streamlit as shown below, keep Java
+running, and use the **Download & Index** sidebar form for each class. This was
+the primary method used to collect the saved 100-image benchmark. It downloads
+and indexes in one UI action, and individual classes can be retried without
+restarting the whole collection. Do not run the standalone indexer at the same
+time.
 
 ### 4. Build or update the vector index
 
@@ -337,9 +355,13 @@ embeddings; local validation found no missing files, hash mismatches or untracke
 images. The separate installation used Elephant and Bicycle. No historical
 evaluation was rerun for this audit.
 
-The automated collector is sequential and waits between requests. It records
-only valid saved images, preserves completed classes and reports incomplete or
-failed classes instead of pretending that the requested total was collected.
+The optional automated collector is sequential and waits between requests. It
+records only valid saved images, preserves completed classes and reports
+incomplete or failed classes instead of pretending that the requested total was
+collected. The saved historical benchmark was collected through Streamlit's
+manual Download & Index workflow after repeated HTTP 500 responses interrupted
+reliable completion through the automated path. Both paths use the same Java
+endpoint and manifest logic.
 
 ## Technical design decisions
 
@@ -495,7 +517,8 @@ reduces risk but does not prove exhaustive correctness.
 - Milvus Lite and this application are designed for one local user and one
   database owner at a time.
 - Collection depends on Openverse and external image hosts, availability and
-  rate limits. Upstream HTTP 504 responses were observed during collection.
+  rate limits. Upstream HTTP 500 and 504 responses were observed during
+  collection; their root causes were not confirmed.
 - Milvus Lite emitted an `mvccTs` timestamp warning during local query iteration.
   Current validation found no missing records, hash mismatches or duplicate
   embeddings, but that does not guarantee the warning is harmless everywhere.
@@ -530,7 +553,7 @@ These are practical next steps, not part of the current implementation:
 │   ├── milvus_worker.py          # Isolated Milvus subprocess
 │   └── test_*.py                 # Search-service tests
 ├── scripts/
-│   ├── collect_dataset.py        # Sequential 20-class collection
+│   ├── collect_dataset.py        # Optional sequential 20-class collection
 │   ├── dataset_summary.py        # Manifest/index summary and lock guard
 │   ├── evaluate_search.py        # Retrieval, validation and timing evaluation
 │   ├── maintenance/              # Explicit maintenance-only utilities
