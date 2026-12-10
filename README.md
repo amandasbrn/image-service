@@ -236,66 +236,68 @@ Java REST endpoint and populate the same CSV manifest after successful downloads
 The HTTP 500 responses are observed upstream request failures; their root cause
 was not confirmed, and they are not attributed to the collection script.
 
-### 3. Collect the dataset
+### 3. Recommended: collect and index with Streamlit
 
 In terminal B, keep Java running and activate the virtual environment:
 
-Optional automated collection path:
+```bash
+source python/.venv/bin/activate
+python -m streamlit run search-service/app.py
+```
+
+Open the local URL printed by Streamlit, normally `http://localhost:8501`. The
+first run may download the pretrained CLIP model. In the sidebar, enter a class
+name, choose the number of images, and click **Download & Index**. Each click
+calls the Java endpoint, saves successful downloads and immediately indexes new
+images. Repeat the form for each class. This is the recommended method and was
+the method used for the historical 100-image benchmark; individual classes can
+be controlled and retried as needed.
+
+For a small installation check, use the same sidebar workflow: enter `Elephant`
+with `2` images and click **Download & Index**, then repeat with `Bicycle` and
+`2` images. This matches the validated fresh-project check. Openverse results
+and image availability can change, so a fresh collection can produce different
+images and evaluation scores. The published benchmark describes the saved
+evaluation run, not every future dataset.
+
+When using **Download & Index**, standalone indexing is unnecessary. Do not run
+`python search-service/index_images.py` at the same time as Streamlit.
+
+### 4. Optional automated collection script
+
+The sequential script is useful when you want a repeatable command-line plan,
+but it only downloads through the Java endpoint; it does not index images. Keep
+Java running and run it from another terminal with the virtual environment
+active:
 
 ```bash
 source python/.venv/bin/activate
-python scripts/collect_dataset.py --limit 3 --dry-run
-python scripts/collect_dataset.py --limit 3
+python scripts/collect_dataset.py --limit 5 --dry-run
 python scripts/collect_dataset.py --limit 5
 python scripts/dataset_summary.py
 ```
 
-Starting with three images per class makes recovery from Openverse errors faster.
-The second run resumes incomplete classes; it does not discard successful
-downloads. The final collection command requests five manifest-backed images per
-class; the summary command reports the actual counts. This script was implemented
-and tested, but it was not the method that successfully completed the historical
-benchmark because of the observed repeated HTTP 500 responses.
+The script resumes classes that already have manifest-backed files and reports
+incomplete or failed classes. It was implemented and its core logic was tested,
+but repeated HTTP 500 responses prevented reliable completion of the historical
+benchmark through this path. Those are observed upstream request failures with
+an unconfirmed cause; they are not attributed to the script. After a scripted
+download, stop Streamlit (if it is running) before the standalone indexing step
+below.
 
-For a small installation check, use
-`python scripts/collect_dataset.py --class-name Elephant --class-name Bicycle --limit 2`
-instead of collecting all classes. Openverse results and image availability can
-change, so a fresh collection can produce different images and evaluation scores.
-The published benchmark describes the saved evaluation run, not every future dataset.
+### 5. Optional standalone indexing and validation
 
-Historical benchmark collection: start Streamlit as shown below, keep Java
-running, and use the **Download & Index** sidebar form for each class. This was
-the primary method used to collect the saved 100-image benchmark. It downloads
-and indexes in one UI action, and individual classes can be retried without
-restarting the whole collection. Do not run the standalone indexer at the same
-time.
-
-### 4. Build or update the vector index
-
-Make sure Streamlit is stopped, then run:
+Use this step only after downloading outside Streamlit, such as with the
+optional script or a direct Java request. Ensure Streamlit is stopped first:
 
 ```bash
 python search-service/index_images.py
+python scripts/dataset_summary.py --include-indexed
 ```
 
 The indexer reads valid local image pixels, computes SHA-256 hashes, skips
 already indexed content, removes stale path/hash records and inserts only new
 embeddings.
-
-While Streamlit is still stopped, verify the final index count:
-
-```bash
-python scripts/dataset_summary.py --include-indexed
-```
-
-### 5. Start semantic search
-
-```bash
-python -m streamlit run search-service/app.py
-```
-
-Open the local URL printed by Streamlit, normally
-`http://localhost:8501`. The first run may download the pretrained CLIP model.
 
 ### 6. Run evaluation
 
