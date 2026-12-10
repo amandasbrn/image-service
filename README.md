@@ -275,6 +275,10 @@ All results below refer to the original 100-image benchmark, not the current
 | Manual natural-language Precision@3 | **93.3%** |
 | Mean warm retrieval latency | **7.764 ms** |
 
+The 7.764 ms warm search latency measures the initialized local Python retrieval
+pipeline, including text encoding and vector retrieval. It excludes browser
+rendering, image downloading and network latency.
+
 The evaluator encodes class and descriptive queries with CLIP, retrieves vectors
 from Milvus, and applies manifest associations only after retrieval as weak
 labels. It exports [class metrics](evaluation-results/class_metrics.csv),

@@ -36,7 +36,7 @@ File: `src/test/java/com/bankmas/image_service/service/DatasetManifestTests.java
 
 | Test | Scenario | Expected behavior | Result |
 |---|---|---|---|
-| `preventsDuplicateAssociationsButAllowsMultipleClasses` | Record one image for Elephant twice and Cat once, then reload the manifest | Ignore the duplicate association, keep both classes, preserve CSV quoting and reject a changed hash for the same association | Passed |
+| `preventsDuplicateAssociationsButAllowsMultipleClasses` | Record one image for Elephant twice and Cat once, then reload the manifest | Ignore the duplicate association, keep both classes, preserve CSV quoting and update the existing association when its hash changes without adding a row | Passed |
 | `refusesToRecordMissingOrEmptyFiles` | Record a missing file and an empty file | Raise an I/O error and do not create the manifest | Passed |
 
 ### Dataset collection and validation — 6 tests
