@@ -138,17 +138,16 @@ observed, so no application change was made for the warning.
   locations; arbitrary certificate filenames elsewhere are not blanket-ignored.
 - `image-service.code-workspace` uses a relative path. Evaluation CSVs use
   relative image filenames and contain no personal filesystem paths in the scan.
-- `python/clip_experiment.ipynb` is historical development evidence, not the
-  supported runtime. It contains personal absolute paths, 36 outputs and seven
-  embedded image outputs (about 4.6MB); older commits contain paths too. It also
-  loads native libraries together, unlike the final isolated worker design.
-  Review/sanitize its paths and outputs before republishing, or explicitly choose
-  to retain it as an archive. It was preserved; history was not rewritten.
-- The three-cell `controller/test.ipynb` and guarded `scripts/maintenance/`
-  utilities are legacy experiments. README now distinguishes them from setup.
-  The duplicate experiment's directory calculation points to `scripts/downloads`,
-  so it is not a supported validation command. Do not run reset/delete utilities
-  for submission. No development evidence was deleted.
+- `python/clip_experiment.ipynb`,
+  `src/main/java/com/bankmas/image_service/controller/test.ipynb` and
+  `image-service.code-workspace` were removed from Git tracking and preserved
+  locally. The notebooks contain personal absolute paths, embedded image outputs
+  and historical experiments; older commits still contain them because history
+  was not rewritten. Review or sanitize them before any future publication.
+- The guarded `scripts/maintenance/` utilities remain in the repository and are
+  clearly separate from normal execution. The duplicate experiment's directory
+  calculation points to `scripts/downloads`, so it is not a supported command.
+  Do not run reset/delete utilities for submission validation.
 - All six screenshots were inspected locally: no visible credentials, emails
   or personal absolute paths were found. Browser sidebars/profile icon and a
   desktop pet overlay remain visible; optional tighter recapture would improve
@@ -159,9 +158,11 @@ observed, so no application change was made for the warning.
   restrictions and required attribution/sharing terms before public publication.
   Openverse availability alone does not settle that question. No legal clearance
   is claimed by this audit.
-- The untracked `.mov` recording was retained but not inspected or linked.
-  Omit it from the final commit unless you review privacy/image use and choose
-  to publish it. No broken optional video link remains.
+- No `.mov` recording is present in the current workspace or Git history at the
+  time of this audit. The `*.mov` ignore rule is still present so a future local
+  recording cannot be added accidentally. If you have a copy elsewhere, review
+  its privacy and image-use terms before publishing it. No broken optional video
+  link remains.
 - README screenshot placeholders were removed; all six image references and
   local document/CSV links resolve. The repository URL was verified from the Git
   remote. Visibility remains a manual check because the configured GitHub API
@@ -172,13 +173,49 @@ observed, so no application change was made for the warning.
   was available, and the pending diagram was not rendered on GitHub. Final
   GitHub diagram and screenshot layout verification remains a manual check.
 
+## Cleanup applied
+
+The following files were removed from Git tracking and remain available locally:
+
+- `image-service.code-workspace` — IDE workspace configuration;
+- `python/clip_experiment.ipynb` — historical CLIP experiment with local paths
+  and embedded outputs; and
+- `src/main/java/com/bankmas/image_service/controller/test.ipynb` — legacy
+  controller notebook.
+
+No files were moved. The local `.mov` demonstration recording remains in
+`docs/screenshots/` and is ignored by the new `*.mov` rule. Generated downloads,
+Milvus databases, Python caches, build output, `.DS_Store` files and virtual
+environments remain local and ignored. Git history was not rewritten, so removed
+files remain visible in earlier commits.
+
+The final tracked tree keeps the Java application under `src/`, Python search
+code under `search-service/`, collection/evaluation tools under `scripts/`,
+historical results under `evaluation-results/`, and all Part B/C/D documentation
+under `docs/`. No restructuring was needed.
+
+At the end of this cleanup, `git status --short` shows:
+
+```text
+ M .gitignore
+ M README.md
+ M docs/submission-checklist.md
+D  image-service.code-workspace
+D  python/clip_experiment.ipynb
+D  src/main/java/com/bankmas/image_service/controller/test.ipynb
+```
+
+No application, dataset, database or benchmark CSV changes are present.
+
 ## Author actions before submission
 
 1. Review screenshot/notebook image-use and attribution, personal notebook paths
    and optional video inclusion. Keep the original dataset and database local.
 2. Review and commit the final README, audit documents, approved six PNGs and
-   the two Part B CSVs. They are currently modified/untracked locally and are
-   not all present in the remote repository. Include Part B and Part C reports.
+   the two Part B CSVs. The three local notebook/workspace files are preserved
+   but intentionally removed from tracking. Include Part B and Part C reports.
+   If you need the optional video, restore or reattach its local copy before
+   deciding whether to publish it.
 3. Push the reviewed commit yourself, then check README Mermaid, image layout
    and links on GitHub. The current local audit cannot verify an unpublished
    final rendered page.

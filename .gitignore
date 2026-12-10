@@ -48,6 +48,12 @@ venv/
 .env.*
 !.env.example
 
+### Local IDE files and experiments ###
+*.code-workspace
+*.mov
+python/clip_experiment.ipynb
+src/main/java/com/bankmas/image_service/controller/test.ipynb
+
 ### Generated data ###
 downloads/
 *.db

@@ -537,7 +537,10 @@ These are practical next steps, not part of the current implementation:
 │   └── test_*.py                 # Dataset and metric tests
 ├── evaluation-results/           # Generated assessment evaluation CSVs
 ├── docs/
-│   ├── screenshots/              # Real UI captures supplied separately
+│   ├── screenshots/              # Real UI captures and capture guide
+│   ├── error-analysis.md         # Part B mismatch and query analysis
+│   ├── fresh-installation-validation.md
+│   ├── submission-checklist.md   # Final audit and author actions
 │   └── verification.md           # Source and command verification checklist
 ├── downloads/                    # Generated images + manifest; ignored by Git
 └── search-service/images.db      # Generated Milvus Lite data; ignored by Git
@@ -546,6 +549,7 @@ These are practical next steps, not part of the current implementation:
 See the [submission checklist](docs/submission-checklist.md),
 [fresh installation report](docs/fresh-installation-validation.md), and
 [original documentation audit](docs/verification.md).
-The notebooks and `scripts/maintenance/` retain earlier development experiments;
-they are not setup instructions and should not be run for submission validation.
+The experimental notebooks and IDE workspace file are preserved locally but
+ignored by Git; `scripts/maintenance/` contains guarded maintenance utilities.
+None are setup instructions or required for submission validation.
 No credentials, downloaded image collection or local database should be committed.
