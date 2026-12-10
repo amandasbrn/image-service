@@ -1,7 +1,6 @@
 # Semantic Image Search
 
-This project is a local semantic image search engine for the Bank MAS Machine
-Learning Engineer take-home assessment. The user types a description such as
+This project is a local semantic image search engine development. The user types a description such as
 “an animal with a long trunk.” Streamlit then shows the closest local images.
 Openverse supplies images, CLIP creates image/text embeddings, and Milvus Lite
 performs cosine-similarity search.
